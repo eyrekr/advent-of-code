@@ -24,7 +24,7 @@ public final class M {
     }
 
     @ReturnsNewInstance
-    public static long[][] transpose(final long[][] a) {
+    public static long[][] transposed(final long[][] a) {
         final int m = a.length, n = a[0].length;
         final long[][] t = new long[n][m];
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[j][i] = a[i][j];
@@ -87,6 +87,47 @@ public final class M {
         return a;
     }
 
+    public static long[][] swapRows(final long[][] a, final int i1, final int i2) {
+        final int n = a[0].length;
+        for (int j = 0; j < n; j++) {
+            final long t = a[i1][j];
+            a[i1][j] = a[i2][j];
+            a[i2][j] = t;
+        }
+        return a;
+    }
+
+    @ReturnsNewInstance
+    public static long[][] scaled(final long[][] a, final long k) {
+        final int m = a.length, n = a[0].length;
+        final long[][] c = new long[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = k * a[i][j];
+        return c;
+    }
+
+
+    @ReturnsNewInstance
+    public static long[][] sum(final long[][] a, final long[][] b) {
+        final int m = a.length, n = a[0].length;
+        final long[][] c = new long[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = a[i][j] + b[i][j];
+        return c;
+    }
+
+    @ReturnsNewInstance
+    public static long[] product(final long[][] a, final long[] b) {
+        final int m = a.length, n = a[0].length;
+        final long[] c = new long[m];
+        for (int i = 0; i < m; i++) c[i] = dot(a[i], b);
+        return c;
+    }
+
+    public static long dot(final long[] a, final long[] b) {
+        long c = 0;
+        for (int i = 0; i < Math.min(a.length, b.length); i++) c += a[i] * b[i];
+        return c;
+    }
+
     private static long[][] paste(final long[][] src, final long[][] tgt, final int i0, final int j0) {
         final int m = Math.min(src.length, tgt.length), n = Math.min(src[0].length, tgt[0].length);
         for (int i = 0; i < m; i++) System.arraycopy(src[i], 0, tgt[i0 + i], j0, n);
@@ -113,7 +154,7 @@ public final class M {
     }
 
     @ReturnsNewInstance
-    public static long[][] shuffleRows(final long[][] a, final int[] order) {
+    public static long[][] shuffledRows(final long[][] a, final int[] order) {
         final int m = a.length, n = a[0].length;
         final long[][] t = new long[m][n];
         for (int i = 0; i < m; i++) System.arraycopy(a[order[i]], 0, t[i], 0, n);

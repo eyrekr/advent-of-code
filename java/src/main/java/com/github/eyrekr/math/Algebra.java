@@ -106,11 +106,14 @@ public final class Algebra {
     }
 
 
-    public static long[][] gaussJordanEliminationMethod(final long[][] a, final long[] b) {
+    // only works for matrices n🞨n; using different dimensions might not yield expected results, especially for m🞨n where m < n
+    public static long[][] gaussJordanEliminationMethod(final long[][] a, final long[] b, final boolean rowReorderingAllowed) {
         final long[][] g = M.appendColumn(a, b); // augmented matrix
         final int m = g.length, n = g[0].length, l = Math.min(m, n - 1);
         final int[] pivot = new int[l]; // which row `i` is used as pivot for column `j` ; we'd generally use row `i` as pivot for column `i`, but the value there can be 0 and thus cannot be used -> we will be using the row that has the smallest absolute value in the pivot column
         // ^^ because of this, we cannot use this version to calculate inverted matrix, because that expects that for pivot row `i` we pick pivot column `i`
+        // alternatively, we can use row swap operation, so that every time we have pivot column `i` for pivot row `i` instead of remembering the order... it would make some comparisons easier (e.g. the contains(pivot, i) statements)
+        // generally, when searching for pivot row for the given pivot column, we don't have to pick the row that has the lowest value in the pivot column (it is recommended only when working with real numbers to improve numerical stability of the solution) --- in our case, we only need it in order to handle the case where the value in the pivot row is already 0 in the pivot column
         Arrays.fill(pivot, -1);
 
         M.print(g);
@@ -153,7 +156,7 @@ public final class Algebra {
                     Q.of(g[i][n - 1], g[i][pivot[i]]));
         }
 
-        return M.shuffleRows(g, pivot);
+        return M.shuffledRows(g, pivot);
     }
 
 
@@ -207,7 +210,7 @@ public final class Algebra {
                 {-2, 1, 2}};
 
         final long[] b = new long[]{-11, 8, -3};
-        final long[][] g = gaussJordanEliminationMethod(a, b);
+        final long[][] g = gaussJordanEliminationMethod(a, b, true);
 
         Out.print("""
                                 
