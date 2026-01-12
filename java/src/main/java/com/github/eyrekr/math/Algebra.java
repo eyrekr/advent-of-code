@@ -115,7 +115,7 @@ public final class Algebra {
 
         M.print(g);
 
-        // Gauss
+        // Gauss -> row echelon form = upper triangular form = all entries below the main diagonal are 0
         for (int j = 0; j < l; j++) {
             final long[] c = M.column(g, j);
             final int p = argmin(map(c, (i, x) -> x == 0 || contains(pivot, i) ? Long.MAX_VALUE : Math.abs(x)));
@@ -133,7 +133,7 @@ public final class Algebra {
             M.print(g);
         }
 
-        // Jordan
+        // Jordan -> reduced row echelon form = all entries except the main diagonal are 0
         for (int j = l - 1; j > -0; j--)
             for (int i = 0; i < j; i++) reduceRowUsingPivot(g[pivot[i]], g[pivot[j]], j);
 
