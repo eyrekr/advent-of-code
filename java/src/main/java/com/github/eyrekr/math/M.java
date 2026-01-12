@@ -34,7 +34,7 @@ public final class M {
     @ReturnsNewInstance
     public static long[][] unit(final int n) {
         final long[][] t = new long[n][n];
-        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) t[i][j] = i == j ? 1 : 0;
+        for (int i = 0; i < n; i++) t[i][i] = 1;
         return t;
     }
 
