@@ -81,20 +81,18 @@ public final class M {
         return t;
     }
 
-    public static long[][] fill(final long[][] a, final long value) {
+    public static void fill(final long[][] a, final long value) {
         final int m = a.length, n = a[0].length;
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] = value;
-        return a;
     }
 
-    public static long[][] swapRows(final long[][] a, final int i1, final int i2) {
+    public static void swapRows(final long[][] a, final int i1, final int i2) {
         final int n = a[0].length;
         for (int j = 0; j < n; j++) {
             final long t = a[i1][j];
             a[i1][j] = a[i2][j];
             a[i2][j] = t;
         }
-        return a;
     }
 
     @ReturnsNewInstance
@@ -104,7 +102,6 @@ public final class M {
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = k * a[i][j];
         return c;
     }
-
 
     @ReturnsNewInstance
     public static long[][] sum(final long[][] a, final long[][] b) {
