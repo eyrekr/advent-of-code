@@ -108,12 +108,9 @@ public final class M {
 
     @ReturnsNewInstance
     public static long[][] subMatrix(final long[][] a, final int i1, final int j1, final int i2, final int j2) {
-        final int m = i2 - i1 + 1, n = j2 - j1 + 1;
-        ring
-        if (i1 < 0 || i1 > i2 || i1 >= m || j1 < 0 || j1 > j2 || j2 >= n)
-            panic("expected range [0,%d]🞨[0,%d], got [%d,%d]🞨[%d,%d]", a.length, a[0].length, i1, j1, i2, j2);
-        final long[][] t = new long[m][n];
-        for (int i = 0; i < m; i++) System.arraycopy(a[i + i1], j1, t[i], 0, n);
+        final int m = a.length, n = a[0].length, m0 = ringDistance(i1, i2, m), n0 = ringDistance(j1, j2, n);
+        final long[][] t = new long[m0][n0];
+        for (int i = 0; i < m0; i++) for (int j = 0; j < n0; j++) t[i][j] = a[ring(i + i1, m)][ring(j + j1, n)];
         return t;
     }
 
@@ -251,5 +248,10 @@ public final class M {
      */
     private static int ring(final int i, final int n) {
         return i >= 0 ? i % n : n + i % n;
+    }
+
+    private static int ringDistance(final int p1, final int p2, final int n) {
+        final int i1 = ring(p1, n), i2 = ring(p2, n);
+        return i1 <= i2 ? i2 - i1 + 1 : (n - i1) + i2;
     }
 }
