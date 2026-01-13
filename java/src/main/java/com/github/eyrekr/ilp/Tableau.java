@@ -1,5 +1,6 @@
 package com.github.eyrekr.ilp;
 
+import com.github.eyrekr.math.Q;
 import com.github.eyrekr.output.Out;
 
 public final class Tableau {

@@ -1,7 +1,6 @@
 package com.github.eyrekr.math;
 
 import com.github.eyrekr.annotation.ReturnsNewInstance;
-import com.github.eyrekr.ilp.Q;
 import com.github.eyrekr.output.Out;
 
 
@@ -221,6 +220,14 @@ public final class M {
         final long[][] t = new long[m][n];
         for (int i = 0; i < m; i++) System.arraycopy(a[ring(order[i], m)], 0, t[i], 0, n);
         return t;
+    }
+
+    @ReturnsNewInstance
+    public static Q[][] toRational(final long[][] a) {
+        final int m = a.length, n = a[0].length;
+        final Q[][] q = new Q[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) q[i][j] = Q.of(a[i][j]);
+        return q;
     }
 
     @FunctionalInterface

@@ -1,6 +1,4 @@
-package com.github.eyrekr.ilp;
-
-import com.github.eyrekr.math.Algebra;
+package com.github.eyrekr.math;
 
 public final class Q implements Comparable<Q> {
     public static final Q Zero = of(0);

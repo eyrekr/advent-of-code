@@ -1,6 +1,7 @@
 package com.github.eyrekr.ilp;
 
 import com.github.eyrekr.immutable.Opt;
+import com.github.eyrekr.math.Q;
 import org.apache.commons.lang3.ArrayUtils;
 
 public final class Simplex {
