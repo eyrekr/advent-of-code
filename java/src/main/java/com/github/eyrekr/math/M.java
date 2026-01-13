@@ -48,6 +48,14 @@ public final class M {
     }
 
     @ReturnsNewInstance
+    public static long[][] removeRow(final long[][] a, final int p) {
+        final int m = a.length - 1, n = a[0].length;
+        final long[][] t = new long[m][n];
+        for (int i = 0; i < m; i++) System.arraycopy(a[i < p ? i : i + 1], 0, t[i], 0, n);
+        return t;
+    }
+
+    @ReturnsNewInstance
     public static long[][] appendColumn(final long[][] a, final long[] b) {
         final int m = a.length, n = a[0].length;
         final long[][] t = new long[m][n + 1];
@@ -57,11 +65,27 @@ public final class M {
     }
 
     @ReturnsNewInstance
+    public static long[][] removeColumn(final long[][] a, final int p) {
+        final int m = a.length, n = a[0].length - 1;
+        final long[][] t = new long[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = a[i][j < p ? j : j + 1];
+        return t;
+    }
+
+    @ReturnsNewInstance
     public static long[][] appendMatrix(final long[][] a, final long[][] b) {
         final int m = a.length + b.length, n = a[0].length + b[0].length;
         final long[][] t = new long[m][n];
         paste(a, t, 0, 0);
         paste(b, t, 0, a[0].length);
+        return t;
+    }
+
+    @ReturnsNewInstance
+    public static long[][] subMatrix(final long[][] a, final int i1, final int j1, final int i2, final int j2) {
+        final int m = i2 - i1 + 1, n = j2 - j1 + 1;
+        final long[][] t = new long[m][n];
+        for (int i = 0; i < m; i++) System.arraycopy(a[i + i1], j1, t[i], 0, n);
         return t;
     }
 
