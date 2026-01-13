@@ -1,5 +1,6 @@
 package com.github.eyrekr.math;
 
+import com.github.eyrekr.ilp.Q;
 import com.github.eyrekr.immutable.Longs;
 import com.github.eyrekr.output.Out;
 
@@ -48,27 +49,6 @@ public final class Algebra {
     public static int sgn(final int i) {
         return Integer.compare(i, 0);
     }
-
-    public static int argmin(final int[] a) {
-        int argmin = 0;
-        for (int i = 0; i < a.length; i++) if (a[i] < a[argmin]) argmin = i;
-        return argmin;
-    }
-
-    public static int[] map(final int[] a, final MapInt f) {
-        for (int i = 0; i < a.length; i++) a[i] = f.apply(i, a[i]);
-        return a;
-    }
-
-    public static boolean contains(final int[] a, final long x) {
-        for (final long l : a) if (l == x) return true;
-        return false;
-    }
-
-    @FunctionalInterface
-    public interface MapInt {
-        int apply(int i, int x);
-    }
     //endregion
 
     //region LONG
@@ -105,71 +85,57 @@ public final class Algebra {
     }
 
 
-    // TODO only works for matrices n🞨n; using different dimensions might not yield expected results, especially for m🞨n where m < n
-    public static long[][] gaussJordanEliminationMethod(final long[][] a, final long[] b) {
-        final long[][] g = M.appendColumn(a, b); // augmented matrix
-        final int m = g.length, n = g[0].length, l = Math.min(m, n - 1);
-        // which row `i` is used as pivot for column `j` ;
-        // we'd generally use row `i` as pivot for column `i`, but the value there can be 0 and thus cannot be used
-        // -> we will be using the row that has the smallest absolute value in the pivot column
-        // alternatively, we could use row swapping!
-        final int[] pivot = new int[l];
-        Arrays.fill(pivot, -1);
+    public static void rationalGaussJordanEliminationMethod(final Q[][] a, final int l) {
+        final int m = a.length;
+        for (int k = 0; k < Math.min(m, l); k++) gauss(a, k);
+        for (int k = Math.min(m, l) - 1; k >= 0; k--) jordan(a, k);
+    }
 
-        // Gauss -> row echelon form = upper triangular form = all entries below the main diagonal are 0
-        for (int j = 0; j < l; j++) {
-            final long[] c = M.column(g, j);
-            final int p = argmin(map(c, (i, x) -> x == 0 || contains(pivot, i) ? Long.MAX_VALUE : Math.abs(x)));
-            pivot[j] = p;
-            for (int i = 0; i < m; i++) if (!contains(pivot, i)) reduceRowUsingPivot(g[i], g[p], j);
+    private static void gauss(final Q[][] a, final int k) {
+        pivot(a, k);
+        normalize(a, k);
+        eliminate(a, k);
+    }
+
+    private static void pivot(final Q[][] a, final int j) {
+        int i = j;
+        while (i < a.length && a[i][j].zero) i++;
+        if (i == j || i >= a.length) return;
+        swap(a, i, j);
+    }
+
+    private static void swap(final Q[][] a, final int i1, final int i2) {
+        if (i1 == i2) return;
+        final Q[] t = a[i1];
+        a[i1] = a[i2];
+        a[i2] = t;
+    }
+
+    private static void normalize(final Q[][] a, final int i) {
+        if (a[i][i].zero) return;
+        final Q f = a[i][i].inv();
+        for (int j = i; j < a[i].length; j++) a[i][j] = a[i][j].mul(f);
+    }
+
+    private static void eliminate(final Q[][] a, final int k) {
+        if (a[k][k].zero) return;
+        final int m = a.length, n = a[0].length;
+        for (int i = k + 1; i < m; i++) {
+            if (a[i][k].zero) continue;
+            final Q f = a[i][k].neg();
+            for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
         }
-
-        // Jordan -> reduced row echelon form = all entries except the main diagonal are 0
-        for (int j = l - 1; j > -0; j--)
-            for (int i = 0; i < j; i++) reduceRowUsingPivot(g[pivot[i]], g[pivot[j]], j);
-
-        return M.shuffledRows(g, pivot);
     }
 
-
-    private static void reduceRowUsingPivot(final long[] a, final long[] b, final int c) {
-        final int l = a.length;
-        if (b[c] == 0) throw new IllegalStateException("system unsolvable");
-        if (a[c] == 0) return;
-
-        final long lcm = lcm(Math.abs(a[c]), Math.abs(b[c])), // use LCM so that we can calculate with longs everywhere
-                ka = Math.abs(lcm / a[c]),
-                kb = Math.abs(lcm / b[c]),
-                op = -sgn(a[c] * b[c]);
-
-        for (int i = 0; i < l; i++) a[i] = ka * a[i] + op * kb * b[i];
-
-        // check if the equation can be reduced, e.g. 8x + 4y = 16 --> 2x + y = 4
-        long gcd = 0;
-        for (final long x : a) if (x != 0) gcd = gcd == 0 ? x : gcd(gcd, Math.abs(x));
-        if (gcd > 1) for (int i = 0; i < l; i++) a[i] /= gcd;
+    private static void jordan(final Q[][] a, final int k) {
+        final int m = a.length, n = a[0].length;
+        for (int i = k - 1; i >= 0; i--) {
+            if (a[i][k].zero) continue;
+            final Q f = a[i][k].neg();
+            for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
+        }
     }
 
-    public static int argmin(final long[] a) {
-        int argmin = 0;
-        for (int i = 0; i < a.length; i++) if (a[i] < a[argmin]) argmin = i;
-        return argmin;
-    }
-
-    public static long[] map(final long[] a, final MapLong f) {
-        for (int i = 0; i < a.length; i++) a[i] = f.apply(i, a[i]);
-        return a;
-    }
-
-    public static boolean contains(final long[] a, final long x) {
-        for (final long l : a) if (l == x) return true;
-        return false;
-    }
-
-    @FunctionalInterface
-    public interface MapLong {
-        long apply(int i, long x);
-    }
     //endregion
 
     public static void main(String[] args) {

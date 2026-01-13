@@ -73,7 +73,7 @@ public final class Q implements Comparable<Q> {
 
     @Override
     public String toString() {
-        return b == 1 ? String.valueOf(a) : a + "/" + b;
+        return isInteger() ? String.valueOf(a) : a + "/" + b;
     }
 
     @Override
@@ -93,11 +93,23 @@ public final class Q implements Comparable<Q> {
         return this.equals(that);
     }
 
+    public boolean isInteger() {
+        return Math.abs(b) == 1;
+    }
+
+    public boolean isRational() {
+        return Math.abs(b) > 1;
+    }
+
     public boolean lowerThan(final Q that) {
         return compareTo(that) < 0;
     }
 
     public boolean greaterThan(final Q that) {
         return compareTo(that) > 0;
+    }
+
+    public long longValue() {
+        return a / b;
     }
 }

@@ -1,6 +1,7 @@
 package com.github.eyrekr.math;
 
 import com.github.eyrekr.annotation.ReturnsNewInstance;
+import com.github.eyrekr.ilp.Q;
 import com.github.eyrekr.output.Out;
 
 
@@ -131,19 +132,19 @@ public final class M {
     }
 
     @ReturnsNewInstance
-    public static long[][] mapped(final long[][] a, final MapLong f) {
+    public static long[][] mapped(final long[][] a, final Long2D f) {
         final int m = a.length, n = a[0].length;
         final long[][] t = new long[m][n];
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = f.apply(i, j, a[i][j]);
         return t;
     }
 
-    public static void map(final long[][] a, final MapLong f) {
+    public static void map(final long[][] a, final Long2D f) {
         final int m = a.length, n = a[0].length;
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] = f.apply(i, j, a[i][j]);
     }
 
-    public static void mapRow(final long[] a, final Algebra.MapLong f) {
+    public static void mapRow(final long[] a, final Long1D f) {
         for (int i = 0; i < a.length; i++) a[i] = f.apply(i, a[i]);
     }
 
@@ -223,8 +224,13 @@ public final class M {
     }
 
     @FunctionalInterface
-    public interface MapLong {
+    public interface Long2D {
         long apply(int i, int j, long x);
+    }
+
+    @FunctionalInterface
+    public interface Long1D {
+        long apply(int i, long x);
     }
     //endregion
 
