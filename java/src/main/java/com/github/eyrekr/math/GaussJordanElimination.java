@@ -26,26 +26,16 @@ public final class GaussJordanElimination {
     public Q[][] calculate(final int limit) {
         final int l = Math.min(Math.min(a.length, a[0].length), limit);
         // Gauss -> upper triangular form
-        for (int k = 0; k < l; k++) {
-            pivot(k);
-            normalize(k);
-            eliminateDown(k);
-        }
-
+        for (int k = 0; k < l; k++) pivot(k).normalize(k).eliminateDown(k);
         // Jordan -> diagonal form
-        for (int k = l - 1; k >= 0; k--) {
-            eliminateUp(k);
-        }
-
+        for (int k = l - 1; k >= 0; k--) eliminateUp(k);
         return a;
     }
 
     private GaussJordanElimination pivot(final int j) {
         int i = j;
         while (i < m && a[i][j].zero) i++;
-        if (i == j || i >= m) return this;
-        swap(i, j);
-        return this;
+        return i == j || i >= m ? this : swap(i, j);
     }
 
     private GaussJordanElimination swap(final int i1, final int i2) {
@@ -75,6 +65,7 @@ public final class GaussJordanElimination {
     }
 
     private GaussJordanElimination eliminateUp(final int k) {
+        if (a[k][k].zero) return this;
         for (int i = k - 1; i >= 0; i--) {
             if (a[i][k].zero) continue;
             final Q f = a[i][k].neg();
@@ -83,7 +74,4 @@ public final class GaussJordanElimination {
         return this;
     }
 
-    public static void main(String[] args) {
-
-    }
 }

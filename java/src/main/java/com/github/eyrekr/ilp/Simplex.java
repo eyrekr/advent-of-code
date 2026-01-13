@@ -1,6 +1,7 @@
 package com.github.eyrekr.ilp;
 
 import com.github.eyrekr.immutable.Opt;
+import com.github.eyrekr.math.M;
 import com.github.eyrekr.math.Q;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -11,14 +12,7 @@ public final class Simplex {
     }
 
     public static Q minimize(final long[][] a, final long[] b, final long[] c) {
-        return maximize(transpose(a), c, b);
-    }
-
-    private static long[][] transpose(final long[][] a) {
-        final int m = a.length, n = a[0].length;
-        final long[][] t = new long[n][m];
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[j][i] = a[i][j];
-        return t;
+        return maximize(M.transposed(a), c, b);
     }
 
     //   A E b
