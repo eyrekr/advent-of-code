@@ -195,13 +195,13 @@ public final class M {
         return tgt;
     }
 
-    public static long[][] print(final long[][] a) {
+    public static long[][] print(final long[][] a, final int l) {
         final int m = a.length, n = a[0].length;
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++)
-                if (a[i][j] == 0) Out.print("@k%4d@@", a[i][j]);
-                else if (a[i][j] < 0) Out.print("@r%4d@@", a[i][j]);
-                else Out.print("%4d", a[i][j]);
+                if (a[i][j] == 0) Out.print("@w%" + l + "d@@", a[i][j]);
+                else if (a[i][j] < 0) Out.print("@r%" + l + "d@@", a[i][j]);
+                else Out.print("@g%" + l + "d@@", a[i][j]);
             Out.print("\n");
         }
         return a;

@@ -6,15 +6,13 @@ public final class GaussJordanElimination {
 
     public static Q[][] apply(final Q[][] a, final int l) {
         final int m = a.length;
-        for (int k = 0; k < Math.min(m, l); k++) gauss(a, k);
-        for (int k = Math.min(m, l) - 1; k >= 0; k--) jordan(a, k);
+        for (int k = 0; k < Math.min(m, l); k++) {
+            pivot(a, k);
+            normalize(a, k);
+            eliminateDown(a, k);
+        }
+        for (int k = Math.min(m, l) - 1; k >= 0; k--) eliminateUp(a, k);
         return a;
-    }
-
-    private static void gauss(final Q[][] a, final int k) {
-        pivot(a, k);
-        normalize(a, k);
-        eliminate(a, k);
     }
 
     private static void pivot(final Q[][] a, final int j) {
@@ -37,7 +35,7 @@ public final class GaussJordanElimination {
         for (int j = i; j < a[i].length; j++) a[i][j] = a[i][j].mul(f);
     }
 
-    private static void eliminate(final Q[][] a, final int k) {
+    private static void eliminateDown(final Q[][] a, final int k) {
         if (a[k][k].zero) return;
         final int m = a.length, n = a[0].length;
         for (int i = k + 1; i < m; i++) {
@@ -47,7 +45,7 @@ public final class GaussJordanElimination {
         }
     }
 
-    private static void jordan(final Q[][] a, final int k) {
+    private static void eliminateUp(final Q[][] a, final int k) {
         final int m = a.length, n = a[0].length;
         for (int i = k - 1; i >= 0; i--) {
             if (a[i][k].zero) continue;
@@ -59,7 +57,7 @@ public final class GaussJordanElimination {
     private static void print(final Q[][] a, final int l) {
         for (final Q[] row : a) {
             for (final Q x : row) {
-                if (x.zero) Out.print("@k%" + l + "s@@", x);
+                if (x.zero) Out.print("@w%" + l + "s@@", x);
                 else if (x.negative) Out.print("@r%" + l + "s@@", x);
                 else Out.print("@g%" + l + "s@@", x);
             }
