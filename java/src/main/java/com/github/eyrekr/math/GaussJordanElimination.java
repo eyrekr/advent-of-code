@@ -5,25 +5,13 @@ public final class GaussJordanElimination {
     private final Q[][] a;
     private final int m, n;
 
-    public static Q[][] apply(final Q[][] a) {
-        return apply(a, Integer.MAX_VALUE);
-    }
-
-    public static Q[][] apply(final Q[][] a, final int limit) {
-        return new GaussJordanElimination(a).calculate(limit);
-    }
-
-    public GaussJordanElimination(final Q[][] a) {
+    private GaussJordanElimination(final Q[][] a) {
         this.a = a;
         this.m = a.length;
         this.n = a[0].length;
     }
 
-    public Q[][] calculate() {
-        return calculate(Integer.MAX_VALUE);
-    }
-
-    public Q[][] calculate(final int limit) {
+    private Q[][] solve(final int limit) {
         final int l = Math.min(Math.min(a.length, a[0].length), limit);
         // Gauss -> upper triangular form
         for (int k = 0; k < l; k++) pivot(k).normalize(k).eliminateDown(k);
@@ -72,6 +60,14 @@ public final class GaussJordanElimination {
             for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
         }
         return this;
+    }
+
+    public static Q[][] solve(final Q[][] a) {
+        return solve(a, Integer.MAX_VALUE);
+    }
+
+    public static Q[][] solve(final Q[][] a, final int limit) {
+        return new GaussJordanElimination(a).solve(limit);
     }
 
 }

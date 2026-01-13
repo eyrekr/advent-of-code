@@ -12,7 +12,7 @@ class GaussJordanEliminationTest {
                 {-3, -1, 2, -11},
                 {2, 1, -1, 8},
                 {-2, 1, 2, -3}};
-        final var b = GaussJordanElimination.apply(M.toRational(a));
+        final var b = GaussJordanElimination.solve(M.toRational(a));
         M.print(b, 3);
         assertThat(b).isEqualTo(M.toRational(new long[][]{
                 {1, 0, 0, 2},
@@ -26,7 +26,7 @@ class GaussJordanEliminationTest {
                 {2, -1, 0, 1, 0, 0},
                 {-1, 2, -1, 0, 1, 0},
                 {0, -1, 2, 0, 0, 1}};
-        final var b = GaussJordanElimination.apply(M.toRational(a));
+        final var b = GaussJordanElimination.solve(M.toRational(a));
         M.print(b, 5);
         assertThat(b).isEqualTo(new Q[][]{
                 {Q.One, Q.Zero, Q.Zero, Q.of(3, 4), Q.of(1, 2), Q.of(1, 4)},
@@ -39,7 +39,7 @@ class GaussJordanEliminationTest {
         final var a = new long[][]{
                 {0, 1, 1, 0},
                 {1, 0, 0, 1}};
-        final var b = GaussJordanElimination.apply(M.toRational(a));
+        final var b = GaussJordanElimination.solve(M.toRational(a));
         M.print(b, 2);
         assertThat(b).isEqualTo(M.toRational(new long[][]{
                 {1, 0, 0, 1},
@@ -52,7 +52,7 @@ class GaussJordanEliminationTest {
                 {1, 3, 1, 9},
                 {1, 1, -1, 1},
                 {3, 11, 5, 35}};
-        final var b = GaussJordanElimination.apply(M.toRational(a));
+        final var b = GaussJordanElimination.solve(M.toRational(a));
         M.print(b, 3);
         assertThat(b).isEqualTo(M.toRational(new long[][]{
                 {1, 0, -2, -3},
@@ -71,7 +71,7 @@ class GaussJordanEliminationTest {
                 {1, 1, 0, 0, 1}};
         // Elimination only in the first 4 columns!
         // This is why the `limit` argument was introduced.
-        final var b = GaussJordanElimination.apply(M.toRational(a), 4);
+        final var b = GaussJordanElimination.solve(M.toRational(a), 4);
         M.print(b, 3);
         assertThat(b).isEqualTo(M.toRational(new long[][]{
                 {1, 0, 0, 0, 0},
@@ -85,7 +85,7 @@ class GaussJordanEliminationTest {
     @Test
     void testUnit() {
         final var a = M.unitOfRationals(5);
-        final var b = GaussJordanElimination.apply(a);
+        final var b = GaussJordanElimination.solve(a);
         M.print(b, 2);
         assertThat(b).isEqualTo(a);
     }
