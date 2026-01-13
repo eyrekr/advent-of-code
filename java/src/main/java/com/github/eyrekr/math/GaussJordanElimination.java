@@ -4,65 +4,93 @@ import com.github.eyrekr.output.Out;
 
 public final class GaussJordanElimination {
 
-    public static Q[][] apply(final Q[][] a, final int l) {
-        final int m = a.length;
-        for (int k = 0; k < Math.min(m, l); k++) {
-            pivot(a, k);
-            normalize(a, k);
-            eliminateDown(a, k);
+    public final Q[][] a;
+    public final int l, m, n;
+
+    public static GaussJordanElimination apply(final Q[][] a, final int l) {
+        return new GaussJordanElimination(a, l).calculate();
+    }
+
+    public static GaussJordanElimination apply(final long[][] a, final int l) {
+        return apply(M.toRational(a), l);
+    }
+
+    private GaussJordanElimination(final Q[][] a, final int l) {
+        this.a = a;
+        this.l = Math.min(a.length, l);
+        this.m = a.length;
+        this.n = a[0].length;
+    }
+
+    private GaussJordanElimination calculate() {
+        // Gauss -> upper triangular form
+        for (int k = 0; k < l; k++) {
+            pivot(k);
+            normalize(k);
+            eliminateDown(k);
         }
-        for (int k = Math.min(m, l) - 1; k >= 0; k--) eliminateUp(a, k);
-        return a;
+
+        // Jordan -> diagonal form
+        for (int k = l - 1; k >= 0; k--) {
+            eliminateUp(k);
+        }
+
+        return this;
     }
 
-    private static void pivot(final Q[][] a, final int j) {
+    private GaussJordanElimination pivot(final int j) {
         int i = j;
-        while (i < a.length && a[i][j].zero) i++;
-        if (i == j || i >= a.length) return;
-        swap(a, i, j);
+        while (i < m && a[i][j].zero) i++;
+        if (i == j || i >= m) return this;
+        swap(i, j);
+        return this;
     }
 
-    private static void swap(final Q[][] a, final int i1, final int i2) {
-        if (i1 == i2) return;
-        final Q[] t = a[i1];
-        a[i1] = a[i2];
-        a[i2] = t;
+    private GaussJordanElimination swap(final int i1, final int i2) {
+        if (i1 != i2) {
+            final Q[] t = a[i1];
+            a[i1] = a[i2];
+            a[i2] = t;
+        }
+        return this;
     }
 
-    private static void normalize(final Q[][] a, final int i) {
-        if (a[i][i].zero) return;
+    private GaussJordanElimination normalize(final int i) {
+        if (a[i][i].zero) return this;
         final Q f = a[i][i].inv();
-        for (int j = i; j < a[i].length; j++) a[i][j] = a[i][j].mul(f);
+        for (int j = i; j < n; j++) a[i][j] = a[i][j].mul(f);
+        return this;
     }
 
-    private static void eliminateDown(final Q[][] a, final int k) {
-        if (a[k][k].zero) return;
-        final int m = a.length, n = a[0].length;
+    private GaussJordanElimination eliminateDown(final int k) {
+        if (a[k][k].zero) return this;
         for (int i = k + 1; i < m; i++) {
             if (a[i][k].zero) continue;
             final Q f = a[i][k].neg();
             for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
         }
+        return this;
     }
 
-    private static void eliminateUp(final Q[][] a, final int k) {
-        final int m = a.length, n = a[0].length;
+    private GaussJordanElimination eliminateUp(final int k) {
         for (int i = k - 1; i >= 0; i--) {
             if (a[i][k].zero) continue;
             final Q f = a[i][k].neg();
             for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
         }
+        return this;
     }
 
-    private static void print(final Q[][] a, final int l) {
+    private GaussJordanElimination print(final int l) {
         for (final Q[] row : a) {
-            for (final Q x : row) {
-                if (x.zero) Out.print("@w%" + l + "s@@", x);
-                else if (x.negative) Out.print("@r%" + l + "s@@", x);
-                else Out.print("@g%" + l + "s@@", x);
+            for (final Q q : row) {
+                if (q.zero) Out.print("@w%" + l + "s@@", q);
+                else if (q.negative) Out.print("@r%" + l + "s@@", q);
+                else Out.print("@g%" + l + "s@@", q);
             }
             Out.print("\n");
         }
+        return this;
     }
 
     public static void main(String[] args) {
@@ -70,7 +98,6 @@ public final class GaussJordanElimination {
                 {-3, -1, 2, -11},
                 {2, 1, -1, 8},
                 {-2, 1, 2, -3}};
-        final Q[][] b = apply(M.toRational(a), 3);
-        print(b, 5);
+        apply(a, 3).print(5);
     }
 }
