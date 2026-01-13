@@ -5,12 +5,22 @@ import com.github.eyrekr.output.Out;
 
 
 /**
- * Operations for row-based matrices {@code A = m 🞨 n}
- * Naming conventions are as follows
+ * Operations for row-based matrices {@code A = m🞨n}.
+ * Naming conventions are as follows:
  * <ol>
  *     <li>{@code m} - number of rows; {@code i} - iteration over rows</li>
  *     <li>{@code n} - number of columns; {@code j} - iteration over columns</li>
  * </ol>
+ * Rows and columns are zero indexed (adhering to coding conventions, not mathematical conventions).
+ * <pre>
+ * A = m🞨n = 3🞨4
+ *               <- j ->
+ *             0   1   2   3
+ *          ──────────────────
+ *  ↑  0    a00 a01 a02 a03
+ *  i   1    a10 a11 a12 a13
+ *  ↓  2    a20 a21 a22 a23
+ * </pre>
  */
 public final class M {
 
@@ -153,7 +163,8 @@ public final class M {
     @ReturnsNewInstance
     public static long[][] sum(final long[][] a, final long[][] b) {
         final int m = a.length, n = a[0].length;
-        panic
+        if (b.length != m || b[0].length != n)
+            panic("expected 2nd matrix %d🞨%d, got %d🞨%d", m, n, b.length, b[0].length);
         final long[][] c = new long[m][n];
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = a[i][j] + b[i][j];
         return c;
@@ -161,14 +172,15 @@ public final class M {
 
     public static void add(final long[][] a, final long[][] b) {
         final int m = Math.min(a.length, b.length), n = Math.min(a[0].length, b[0].length);
-        panic
+        if (b.length != m || b[0].length != n)
+            panic("expected 2nd matrix %d🞨%d, got %d🞨%d", m, n, b.length, b[0].length);
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] += b[i][j];
     }
 
     @ReturnsNewInstance
     public static long[] product(final long[][] a, final long[] b) {
         final int m = a.length, n = a[0].length;
-        panic
+        if (b.length != n) panic("expected column length %d, got %d", n, b.length);
         final long[] c = new long[m];
         for (int i = 0; i < m; i++) c[i] = dot(a[i], b);
         return c;
@@ -223,6 +235,20 @@ public final class M {
         throw new IllegalStateException(String.format(format, args));
     }
 
+    /**
+     * Give meaning to negative indexes.
+     * <pre>
+     *     0   1   2   3   4
+     *    -5  -4  -3  -2  -1
+     *    ....            -6
+     *  ─────────────────────
+     *   a00 a01 a02 a03 a04
+     *   a10 a11 a12 a13 a14
+     *   a20 a21 a22 a23 a24
+     * </pre>
+     * The last two rows can be indexed as {@code -2, -1} instead of {@code n-2, n-1}.
+     * No need to know the dimensions {@code m🞨n} of the matrix.
+     */
     private static int ring(final int i, final int n) {
         return i >= 0 ? i % n : n + i % n;
     }
