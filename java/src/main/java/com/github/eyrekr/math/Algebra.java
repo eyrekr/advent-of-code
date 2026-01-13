@@ -1,6 +1,5 @@
 package com.github.eyrekr.math;
 
-import com.github.eyrekr.ilp.Q;
 import com.github.eyrekr.immutable.Longs;
 import com.github.eyrekr.output.Out;
 
@@ -106,17 +105,16 @@ public final class Algebra {
     }
 
 
-    // only works for matrices n🞨n; using different dimensions might not yield expected results, especially for m🞨n where m < n
-    public static long[][] gaussJordanEliminationMethod(final long[][] a, final long[] b, final boolean rowReorderingAllowed) {
+    // TODO only works for matrices n🞨n; using different dimensions might not yield expected results, especially for m🞨n where m < n
+    public static long[][] gaussJordanEliminationMethod(final long[][] a, final long[] b) {
         final long[][] g = M.appendColumn(a, b); // augmented matrix
         final int m = g.length, n = g[0].length, l = Math.min(m, n - 1);
-        final int[] pivot = new int[l]; // which row `i` is used as pivot for column `j` ; we'd generally use row `i` as pivot for column `i`, but the value there can be 0 and thus cannot be used -> we will be using the row that has the smallest absolute value in the pivot column
-        // ^^ because of this, we cannot use this version to calculate inverted matrix, because that expects that for pivot row `i` we pick pivot column `i`
-        // alternatively, we can use row swap operation, so that every time we have pivot column `i` for pivot row `i` instead of remembering the order... it would make some comparisons easier (e.g. the contains(pivot, i) statements)
-        // generally, when searching for pivot row for the given pivot column, we don't have to pick the row that has the lowest value in the pivot column (it is recommended only when working with real numbers to improve numerical stability of the solution) --- in our case, we only need it in order to handle the case where the value in the pivot row is already 0 in the pivot column
+        // which row `i` is used as pivot for column `j` ;
+        // we'd generally use row `i` as pivot for column `i`, but the value there can be 0 and thus cannot be used
+        // -> we will be using the row that has the smallest absolute value in the pivot column
+        // alternatively, we could use row swapping!
+        final int[] pivot = new int[l];
         Arrays.fill(pivot, -1);
-
-        M.print(g);
 
         // Gauss -> row echelon form = upper triangular form = all entries below the main diagonal are 0
         for (int j = 0; j < l; j++) {
@@ -124,46 +122,20 @@ public final class Algebra {
             final int p = argmin(map(c, (i, x) -> x == 0 || contains(pivot, i) ? Long.MAX_VALUE : Math.abs(x)));
             pivot[j] = p;
             for (int i = 0; i < m; i++) if (!contains(pivot, i)) reduceRowUsingPivot(g[i], g[p], j);
-
-            Out.print("""
-                                                
-                            pivot column %2d
-                            pivot row    %2d
-                                                
-                            """,
-                    j,
-                    p);
-            M.print(g);
         }
 
         // Jordan -> reduced row echelon form = all entries except the main diagonal are 0
         for (int j = l - 1; j > -0; j--)
             for (int i = 0; i < j; i++) reduceRowUsingPivot(g[pivot[i]], g[pivot[j]], j);
 
-        Out.print("""
-                                
-                After Jordan:
-                                
-                """);
-
-        M.print(g);
-
-
-        // Solution
-        for (int i = 0; i < l; i++) {
-            Out.print("x%d = %s    ",
-                    i + 1,
-                    Q.of(g[i][n - 1], g[i][pivot[i]]));
-        }
-
         return M.shuffledRows(g, pivot);
     }
 
 
-    private static long[] reduceRowUsingPivot(final long[] a, final long[] b, final int c) {
+    private static void reduceRowUsingPivot(final long[] a, final long[] b, final int c) {
         final int l = a.length;
         if (b[c] == 0) throw new IllegalStateException("system unsolvable");
-        if (a[c] == 0) return a;
+        if (a[c] == 0) return;
 
         final long lcm = lcm(Math.abs(a[c]), Math.abs(b[c])), // use LCM so that we can calculate with longs everywhere
                 ka = Math.abs(lcm / a[c]),
@@ -172,12 +144,10 @@ public final class Algebra {
 
         for (int i = 0; i < l; i++) a[i] = ka * a[i] + op * kb * b[i];
 
+        // check if the equation can be reduced, e.g. 8x + 4y = 16 --> 2x + y = 4
         long gcd = 0;
         for (final long x : a) if (x != 0) gcd = gcd == 0 ? x : gcd(gcd, Math.abs(x));
-        // equation can be reduced (8x + 4y = 16 -> 2x + y = 4)
         if (gcd > 1) for (int i = 0; i < l; i++) a[i] /= gcd;
-
-        return a;
     }
 
     public static int argmin(final long[] a) {
@@ -196,7 +166,6 @@ public final class Algebra {
         return false;
     }
 
-
     @FunctionalInterface
     public interface MapLong {
         long apply(int i, long x);
@@ -210,7 +179,7 @@ public final class Algebra {
                 {-2, 1, 2}};
 
         final long[] b = new long[]{-11, 8, -3};
-        final long[][] g = gaussJordanEliminationMethod(a, b, true);
+        final long[][] g = gaussJordanEliminationMethod(a, b);
 
         Out.print("""
                                 

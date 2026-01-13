@@ -31,6 +31,17 @@ public final class M {
         return t;
     }
 
+    public static void transpose(final long[][] a) {
+        final int m = a.length, n = a[0].length;
+        if (m != n) panic("expected an n🞨n matrix, got %d🞨%d", m, n);
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++) {
+                final long t = a[i][j];
+                a[i][j] = a[j][i];
+                a[j][i] = t;
+            }
+    }
+
     @ReturnsNewInstance
     public static long[][] unit(final int n) {
         final long[][] t = new long[n][n];
@@ -41,6 +52,7 @@ public final class M {
     @ReturnsNewInstance
     public static long[][] appendRow(final long[][] a, final long[] b) {
         final int m = a.length, n = a[0].length;
+        if (b.length != n) panic("expected row length %d, got %d", n, b.length);
         final long[][] t = new long[m + 1][n];
         paste(a, t, 0, 0);
         System.arraycopy(b, 0, t[m], 0, n);
@@ -49,15 +61,16 @@ public final class M {
 
     @ReturnsNewInstance
     public static long[][] removeRow(final long[][] a, final int p) {
-        final int m = a.length - 1, n = a[0].length;
+        final int m = a.length - 1, n = a[0].length, r = ring(p, m);
         final long[][] t = new long[m][n];
-        for (int i = 0; i < m; i++) System.arraycopy(a[i < p ? i : i + 1], 0, t[i], 0, n);
+        for (int i = 0; i < m; i++) System.arraycopy(a[i < r ? i : i + 1], 0, t[i], 0, n);
         return t;
     }
 
     @ReturnsNewInstance
     public static long[][] appendColumn(final long[][] a, final long[] b) {
         final int m = a.length, n = a[0].length;
+        if (b.length != m) panic("expected column length %d, got %d", m, b.length);
         final long[][] t = new long[m][n + 1];
         paste(a, t, 0, 0);
         for (int i = 0; i < m; i++) t[i][n] = b[i];
@@ -66,15 +79,17 @@ public final class M {
 
     @ReturnsNewInstance
     public static long[][] removeColumn(final long[][] a, final int p) {
-        final int m = a.length, n = a[0].length - 1;
+        final int m = a.length, n = a[0].length - 1, c = ring(p, n);
         final long[][] t = new long[m][n];
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = a[i][j < p ? j : j + 1];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = a[i][j < c ? j : j + 1];
         return t;
     }
 
     @ReturnsNewInstance
     public static long[][] appendMatrix(final long[][] a, final long[][] b) {
-        final int m = a.length + b.length, n = a[0].length + b[0].length;
+        final int m = a.length, n = a[0].length + b[0].length;
+        if (a.length != b.length)
+            panic("expected 2nd matrix %d🞨%d, got %d🞨%d", a.length, b[0].length, b.length, b[0].length);
         final long[][] t = new long[m][n];
         paste(a, t, 0, 0);
         paste(b, t, 0, a[0].length);
@@ -84,34 +99,50 @@ public final class M {
     @ReturnsNewInstance
     public static long[][] subMatrix(final long[][] a, final int i1, final int j1, final int i2, final int j2) {
         final int m = i2 - i1 + 1, n = j2 - j1 + 1;
+        ring
+        if (i1 < 0 || i1 > i2 || i1 >= m || j1 < 0 || j1 > j2 || j2 >= n)
+            panic("expected range [0,%d]🞨[0,%d], got [%d,%d]🞨[%d,%d]", a.length, a[0].length, i1, j1, i2, j2);
         final long[][] t = new long[m][n];
         for (int i = 0; i < m; i++) System.arraycopy(a[i + i1], j1, t[i], 0, n);
         return t;
     }
 
     @ReturnsNewInstance
-    public static long[] row(final long[][] a, final int i) {
-        final int n = a[0].length;
+    public static long[] row(final long[][] a, final int p) {
+        final int n = a[0].length, i = ring(p, n);
         final long[] t = new long[n];
         System.arraycopy(a[i], 0, t, 0, n);
         return t;
     }
 
     @ReturnsNewInstance
-    public static long[] column(final long[][] a, final int j) {
-        final int m = a.length;
+    public static long[] column(final long[][] a, final int p) {
+        final int m = a.length, j = ring(p, m);
         final long[] t = new long[m];
         for (int i = 0; i < m; i++) t[i] = a[i][j];
         return t;
     }
 
-    public static void fill(final long[][] a, final long value) {
+    @ReturnsNewInstance
+    public static long[][] mapped(final long[][] a, final MapLong f) {
         final int m = a.length, n = a[0].length;
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] = value;
+        final long[][] t = new long[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = f.apply(i, j, a[i][j]);
+        return t;
     }
 
-    public static void swapRows(final long[][] a, final int i1, final int i2) {
-        final int n = a[0].length;
+    public static void map(final long[][] a, final MapLong f) {
+        final int m = a.length, n = a[0].length;
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] = f.apply(i, j, a[i][j]);
+    }
+
+    public static void mapRow(final long[] a, final Algebra.MapLong f) {
+        for (int i = 0; i < a.length; i++) a[i] = f.apply(i, a[i]);
+    }
+
+    public static void swapRows(final long[][] a, final int p1, final int p2) {
+        final int n = a[0].length, i1 = ring(p1, n), i2 = ring(p2, n);
+        if (i1 == i2) return;
         for (int j = 0; j < n; j++) {
             final long t = a[i1][j];
             a[i1][j] = a[i2][j];
@@ -120,24 +151,24 @@ public final class M {
     }
 
     @ReturnsNewInstance
-    public static long[][] scaled(final long[][] a, final long k) {
-        final int m = a.length, n = a[0].length;
-        final long[][] c = new long[m][n];
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = k * a[i][j];
-        return c;
-    }
-
-    @ReturnsNewInstance
     public static long[][] sum(final long[][] a, final long[][] b) {
         final int m = a.length, n = a[0].length;
+        panic
         final long[][] c = new long[m][n];
         for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) c[i][j] = a[i][j] + b[i][j];
         return c;
     }
 
+    public static void add(final long[][] a, final long[][] b) {
+        final int m = Math.min(a.length, b.length), n = Math.min(a[0].length, b[0].length);
+        panic
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) a[i][j] += b[i][j];
+    }
+
     @ReturnsNewInstance
     public static long[] product(final long[][] a, final long[] b) {
         final int m = a.length, n = a[0].length;
+        panic
         final long[] c = new long[m];
         for (int i = 0; i < m; i++) c[i] = dot(a[i], b);
         return c;
@@ -178,8 +209,21 @@ public final class M {
     public static long[][] shuffledRows(final long[][] a, final int[] order) {
         final int m = a.length, n = a[0].length;
         final long[][] t = new long[m][n];
-        for (int i = 0; i < m; i++) System.arraycopy(a[order[i]], 0, t[i], 0, n);
+        for (int i = 0; i < m; i++) System.arraycopy(a[ring(order[i], m)], 0, t[i], 0, n);
         return t;
     }
+
+    @FunctionalInterface
+    public interface MapLong {
+        long apply(int i, int j, long x);
+    }
     //endregion
+
+    private static void panic(final String format, final Object... args) {
+        throw new IllegalStateException(String.format(format, args));
+    }
+
+    private static int ring(final int i, final int n) {
+        return i >= 0 ? i % n : n + i % n;
+    }
 }
