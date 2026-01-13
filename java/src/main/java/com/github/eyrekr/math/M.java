@@ -3,6 +3,8 @@ package com.github.eyrekr.math;
 import com.github.eyrekr.annotation.ReturnsNewInstance;
 import com.github.eyrekr.output.Out;
 
+import java.util.Objects;
+
 
 /**
  * Operations for row-based matrices {@code A = m🞨n}.
@@ -225,9 +227,9 @@ public final class M {
     @ReturnsNewInstance
     public static Q[][] toRational(final long[][] a) {
         final int m = a.length, n = a[0].length;
-        final Q[][] q = new Q[m][n];
-        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) q[i][j] = Q.of(a[i][j]);
-        return q;
+        final Q[][] t = new Q[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = Q.of(a[i][j]);
+        return t;
     }
 
     @FunctionalInterface
@@ -238,6 +240,40 @@ public final class M {
     @FunctionalInterface
     public interface Long1D {
         long apply(int i, long x);
+    }
+    //endregion
+
+    //region RATIONAL
+    @ReturnsNewInstance
+    public static Q[][] unitOfRationals(final int n) {
+        final Q[][] t = new Q[n][n];
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) t[i][j] = i == j ? Q.One : Q.Zero;
+        return t;
+    }
+
+    public static boolean equals(final Q[][] a, final Q[][] b) {
+        final int m = a.length, n = a[0].length;
+        if (b.length != m || b[0].length != n) return false;
+        for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) if (!Objects.equals(a[i][j], b[i][j])) return false;
+        return true;
+    }
+
+    public static void print(final Q[][] a, final int l) {
+        for (final Q[] row : a) {
+            for (final Q q : row) {
+                if (q.zero) Out.print("@w%" + l + "s@@", q);
+                else if (q.negative) Out.print("@r%" + l + "s@@", q);
+                else Out.print("@g%" + l + "s@@", q);
+            }
+            Out.print("\n");
+        }
+    }
+
+    public static long[][] toInteger(final Q[][] a) {
+        final int m = a.length, n = a[0].length;
+        final long[][] t = new long[m][n];
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) t[i][j] = a[i][j].longValue();
+        return t;
     }
     //endregion
 

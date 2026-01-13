@@ -1,28 +1,30 @@
 package com.github.eyrekr.math;
 
-import com.github.eyrekr.output.Out;
-
 public final class GaussJordanElimination {
 
-    public final Q[][] a;
-    public final int l, m, n;
+    private final Q[][] a;
+    private final int m, n;
 
-    public static GaussJordanElimination apply(final Q[][] a, final int l) {
-        return new GaussJordanElimination(a, l).calculate();
+    public static Q[][] apply(final Q[][] a) {
+        return apply(a, Integer.MAX_VALUE);
     }
 
-    public static GaussJordanElimination apply(final long[][] a, final int l) {
-        return apply(M.toRational(a), l);
+    public static Q[][] apply(final Q[][] a, final int limit) {
+        return new GaussJordanElimination(a).calculate(limit);
     }
 
-    private GaussJordanElimination(final Q[][] a, final int l) {
+    public GaussJordanElimination(final Q[][] a) {
         this.a = a;
-        this.l = Math.min(a.length, l);
         this.m = a.length;
         this.n = a[0].length;
     }
 
-    private GaussJordanElimination calculate() {
+    public Q[][] calculate() {
+        return calculate(Integer.MAX_VALUE);
+    }
+
+    public Q[][] calculate(final int limit) {
+        final int l = Math.min(Math.min(a.length, a[0].length), limit);
         // Gauss -> upper triangular form
         for (int k = 0; k < l; k++) {
             pivot(k);
@@ -35,7 +37,7 @@ public final class GaussJordanElimination {
             eliminateUp(k);
         }
 
-        return this;
+        return a;
     }
 
     private GaussJordanElimination pivot(final int j) {
@@ -81,23 +83,7 @@ public final class GaussJordanElimination {
         return this;
     }
 
-    private GaussJordanElimination print(final int l) {
-        for (final Q[] row : a) {
-            for (final Q q : row) {
-                if (q.zero) Out.print("@w%" + l + "s@@", q);
-                else if (q.negative) Out.print("@r%" + l + "s@@", q);
-                else Out.print("@g%" + l + "s@@", q);
-            }
-            Out.print("\n");
-        }
-        return this;
-    }
-
     public static void main(String[] args) {
-        final long[][] a = new long[][]{
-                {-3, -1, 2, -11},
-                {2, 1, -1, 8},
-                {-2, 1, 2, -3}};
-        apply(a, 3).print(5);
+
     }
 }
