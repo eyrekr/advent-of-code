@@ -4,12 +4,12 @@ import org.apache.commons.lang3.ArrayUtils;
 
 public final class DantzigSimplexMethod {
 
-    /* Structure
+    /* Structure in general
      *
      *      A E b
      *     -c 0 0
      *
-     *
+     * Structure in detail
      *
      *                variables        slack
      *                x0 x1 x2 x3 x4 │ x5 x6 x7 x8 x9 │ b
@@ -67,7 +67,7 @@ public final class DantzigSimplexMethod {
         Q min = Q.Infinity;
         for (int i = 0; i < q.length; i++) {
             final Q value = convert.convert(i, q[i]);
-            if (value.is(min)) args = ArrayUtils.add(args, i);
+            if (value.is(min)) args = ArrayUtils.add(args, i); // this does not work properly!!
             else if (value.lowerThan(min)) {
                 args = new int[]{i};
                 min = value;
