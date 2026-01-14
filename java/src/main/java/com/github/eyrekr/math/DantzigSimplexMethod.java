@@ -102,11 +102,11 @@ public final class DantzigSimplexMethod {
     }
 
     private P pivot() {
-        final int[] jj = argmin(t[c], (j, value) -> j < b && value.negative ? value : Q.Infinity);
+        final int[] jj = argmin(t[c], (j, value) -> j < b && value.negative ? value : Q.NaN);
         if (jj.length == 0) return null;
         final int j = jj[0];
 
-        final int[] ii = argmin(column(j), (i, value) -> i < c && value.positive ? t[i][b].div(value) : Q.Infinity);
+        final int[] ii = argmin(column(j), (i, value) -> i < c && value.positive ? t[i][b].div(value) : Q.NaN);
         if (ii.length == 0) throw new IllegalStateException("system unsolvable");
         final int i = ii[0];
 
@@ -121,11 +121,11 @@ public final class DantzigSimplexMethod {
 
     private static int[] argmin(final Q[] q, final Convert convert) {
         int[] args = new int[0];
-        Q min = Q.Infinity;
+        Q min = Q.NaN;
         for (int i = 0; i < q.length; i++) {
             final Q value = convert.convert(i, q[i]);
-            if (value.is(min))
-                args = ArrayUtils.add(args, i); // this does not work properly!! we are adding values for Infinity, too
+            if (value == Q.NaN || value == null) continue;
+            else if (value.is(min)) args = ArrayUtils.add(args, i);
             else if (value.lowerThan(min)) {
                 args = new int[]{i};
                 min = value;

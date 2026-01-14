@@ -1,35 +1,40 @@
 package com.github.eyrekr.math;
 
 public final class Q implements Comparable<Q> {
-    public static final Q Zero = of(0);
-    public static final Q One = of(1);
-    public static final Q Infinity = of(Long.MAX_VALUE);
+    public static final Q Zero = new Q(0, 1, true, false, false, "0");
+    public static final Q One = new Q(1, 1, false, false, true, "1");
+    public static final Q NegativeOne = new Q(-1, 1, false, true, false, "-1");
+    public static final Q NaN = new Q(0, 0, false, false, false, "NaN");
 
     public final long a;
     public final long b;
     public final boolean zero;
     public final boolean negative;
     public final boolean positive;
+    public final String symbol;
 
-    private Q(long a, long b, boolean zero, boolean negative, boolean positive) {
+    private Q(long a, long b, boolean zero, boolean negative, boolean positive, String symbol) {
         this.a = a;
         this.b = b;
         this.zero = zero;
         this.negative = negative;
         this.positive = positive;
+        this.symbol = symbol;
     }
 
     public static Q of(final long a) {
-        return new Q(a, 1, a == 0, a < 0, a > 0);
+        return new Q(a, 1, a == 0, a < 0, a > 0, null);
     }
 
     public static Q of(final long a, final long b) {
+        if (b == 0) return NaN;
         if (a == 0) return Zero;
-        if (b == 0) throw new ArithmeticException("division by 0 not defined");
+        if (a == b) return One;
+        if (a == -b) return NegativeOne;
         if (b < 0) return of(-a, -b);
 
         final long gcd = Algebra.gcd(Math.abs(a), Math.abs(b));
-        return new Q(a / gcd, b / gcd, a == 0, a * b < 0, a * b > 0);
+        return new Q(a / gcd, b / gcd, false, a * b < 0, a * b > 0, null);
     }
 
     public Q abs() {
@@ -71,11 +76,16 @@ public final class Q implements Comparable<Q> {
 
     @Override
     public String toString() {
-        return isInteger() ? String.valueOf(a) : a + "/" + b;
+        if (symbol != null) return symbol;
+        if (isInteger()) return String.valueOf(a);
+        return a + "/" + b;
     }
 
     @Override
     public int compareTo(final Q that) {
+        if (this == NaN && that == NaN) return 0;
+        if (this == NaN) return 1;
+        if (that == NaN) return -1;
         return Long.compare(this.a * that.b, that.a * this.b);
     }
 
