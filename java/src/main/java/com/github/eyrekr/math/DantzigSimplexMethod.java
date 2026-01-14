@@ -4,23 +4,80 @@ import org.apache.commons.lang3.ArrayUtils;
 
 public final class DantzigSimplexMethod {
 
-    /* Structure in general
+    /*
+     * Input
+     *     maximize      c・x
+     *     subject to
+     *                   Ax <= b
+     *                    x >= 0
      *
-     *      A E b
+     * Structure in general
+     *
+     *      A I b
      *     -c 0 0
      *
-     * Structure in detail
+     * Structure in detail (slack variables are introduced to "absorb" the remainders)
      *
-     *                variables        slack
-     *                x0 x1 x2 x3 x4 │ x5 x6 x7 x8 x9 │ b
-     *    base        ───────────────┼────────────────┼───
-     *    x5           0  0  0  0  1 │ 1  0  0  0  0  │ 1
-     *    x6           0  1  0  0  1 │ 0  1  0  0  0  │ 1
-     *    x7           0  0  1  1  0 │ 0  0  1  0  0  │ 1
-     *    x8           1  0  0  0  1 │ 0  0  0  1  0  │ 1
-     *    x9           1  1  1  0  0 │ 0  0  0  0  1  │ 1
-     *                ───────────────┼────────────────┼───
-     *    c           -3 -5 -4 -7 -1 │ 0  0  0  0  0  │ 0
+     *                 variables             slack (base)
+     *                 x0  x1  x2  x3  x4  │ x5 x6 x7 x8 x9 │ b
+     *    base        ─────────────────────┼────────────────┼────
+     *    x5           a00 a01 a02 a03 a04 │ 1  0  0  0  0  │ b1
+     *    x6           a10 a11 a12 a13 a14 │ 0  1  0  0  0  │ b2
+     *    x7           a20 a21 a22 a23 a24 │ 0  0  1  0  0  │ b3
+     *    x8           a30 a31 a32 a33 a34 │ 0  0  0  1  0  │ b4
+     *    x9           a40 a41 a42 a43 a44 │ 0  0  0  0  1  │ b5
+     *                ─────────────────────┼────────────────┼────
+     *    c            -c1 -c2 -c3 -c4 -c5 │ 0  0  0  0  0  │ 0
+     *
+     *
+     * Example
+     *
+     *     maximize     Z = 2x + 3y + 4z
+     *     subject to
+     *                  3x + 2y + z <= 10
+     *                  2x + 5y + 3z <= 15
+     *                  x, y, z >= 0
+     *
+     *     slack variables      s, t >= 0
+     *     objective            Z - 2x - 3y - 4z - 0s - 0t = 0
+     *     equations                3x + 2y + 1z + 1s + 0t = 10
+     *                              2x + 5y + 3z + 0s + 1t = 15
+     *
+     *                 ┌               ┐
+     *             A = │ 3  2  1  1  0 │     b = (10, 15)
+     *                 │ 2  5  3  0  1 │     c = (-2, -3, -4, 0, 0)
+     *                 └               ┘
+     *     tableau form
+     *                 ┌                     ┐
+     *             T = │  3  2  1  1  0 │ 10 │
+     *                 │  2  5  3  0  1 │ 15 │
+     *                 │ -2 -3 -4  0  0 │  0 │ <-- objective
+     *                 └                     ┘
+     *                 base    s, t
+     *                 free    x, y, z
+     *                                     equations rewritten using free (non-base) variables
+     *                                     s = 10 - 3x - 2y - z           (1)
+     *                                     t = 15 - 2x - 5y - 3z          (2)
+     *                                     Z =      2x + 3y + 4z          <-- objective
+     *
+     *     solution in the tableau form
+     *
+     *                 ┌    x     y     z     s     t        ┐
+     *                 │   7/3   1/3    0     1   -1/3 │   5 │
+     *                 │   2/3   5/3    1     0    1/3 │   5 │
+     *                 │   2/3  11/3    0     0    4/3 │  20 │
+     *                 └                                     ┘
+     *                 base   z, s
+     *                 free   x, y, t
+     *                                     equations rewritten using free (non-base) variables
+     *                                     z =  5 - 2/3x -  5/3y - 1/3t   (1)
+     *                                     s =  5 - 7/3x -  1/3y + 1/3t   (2)
+     *                                     Z = 20 - 2/3x - 11/3y - 4/3t   <-- objective
+     *
+     *                                    since   x, y, z, s, t >= 0
+     *                                    from the objective function we get the maximum value Z = 20
+     *                                    when x = y = t = 0
+     *                                    and from (1) and (2) follows that z = 5 and s = 5
      */
     private final Q[][] t;
     private final int b, c;
@@ -67,7 +124,8 @@ public final class DantzigSimplexMethod {
         Q min = Q.Infinity;
         for (int i = 0; i < q.length; i++) {
             final Q value = convert.convert(i, q[i]);
-            if (value.is(min)) args = ArrayUtils.add(args, i); // this does not work properly!!
+            if (value.is(min))
+                args = ArrayUtils.add(args, i); // this does not work properly!! we are adding values for Infinity, too
             else if (value.lowerThan(min)) {
                 args = new int[]{i};
                 min = value;
