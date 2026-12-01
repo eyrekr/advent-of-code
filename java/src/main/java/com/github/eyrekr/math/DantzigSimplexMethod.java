@@ -81,6 +81,7 @@ public final class DantzigSimplexMethod {
      */
     private final Q[][] t;
     private final int b, c;
+    private final int[] base;
 
     private DantzigSimplexMethod(final long[][] a, final long[] b, final long[] c) {
         final int m = a.length, n = a[0].length;
@@ -94,9 +95,12 @@ public final class DantzigSimplexMethod {
 
         this.c = m;
         this.b = n + m;
+
+        this.base = new int[m];
+        for (int i = 0; i < m; i++) base[i] = m + i;
     }
 
-    private Q solve() {
+    private Solution solve() {
         for (P p = pivot(); p != null; p = pivot()) normalize(p).eliminate(p);
         return t[c][b];
     }
@@ -109,6 +113,8 @@ public final class DantzigSimplexMethod {
         final int[] ii = argmin(column(j), (i, value) -> i < c && value.positive ? t[i][b].div(value) : Q.NaN);
         if (ii.length == 0) throw new IllegalStateException("system unsolvable");
         final int i = ii[0];
+
+        base[i] = j;
 
         return new P(i, j);
     }
@@ -149,11 +155,11 @@ public final class DantzigSimplexMethod {
         return this;
     }
 
-    public static Q maximize(final long[][] a, final long[] b, final long[] c) {
+    public static Solution maximize(final long[][] a, final long[] b, final long[] c) {
         return new DantzigSimplexMethod(a, b, c).solve();
     }
 
-    public static Q minimize(final long[][] a, final long[] b, final long[] c) {
+    public static Solution minimize(final long[][] a, final long[] b, final long[] c) {
         return maximize(M.transposed(a), c, b);
     }
 
@@ -163,5 +169,8 @@ public final class DantzigSimplexMethod {
     }
 
     private record P(int i, int j) {
+    }
+
+    public record Solution(Q[] x, Q z) {
     }
 }
