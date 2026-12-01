@@ -102,7 +102,7 @@ public final class DantzigSimplexMethod {
 
     private Solution solve() {
         for (P p = pivot(); p != null; p = pivot()) normalize(p).eliminate(p);
-        return t[c][b];
+        return null;// new Solution(t[c][b], z);
     }
 
     private P pivot() {

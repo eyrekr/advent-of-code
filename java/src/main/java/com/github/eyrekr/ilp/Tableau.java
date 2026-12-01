@@ -85,7 +85,7 @@ public final class Tableau {
     }
 
     private int findPivotRow(final int pivotColumn) {
-        Q min = Q.Infinity;
+        Q min = Q.NaN;
         int argmin = -1;
         for (int row = 0; row < objective; row++)
             if (a[row][pivotColumn].positive) {
