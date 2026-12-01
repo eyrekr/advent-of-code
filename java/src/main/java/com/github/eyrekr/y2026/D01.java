@@ -25,4 +25,15 @@ public class D01 extends Aoc {
                 .mapToLong(Map.Entry::getKey)
                 .reduce(1L, (a, b) -> a * b);
     }
+
+    @Override
+    public long star2() {
+        return ids.histogram()
+                .entrySet()
+                .stream()
+                .sorted(Comparator.comparing(Map.Entry::getValue))
+                .limit(3)
+                .mapToLong(Map.Entry::getKey)
+                .reduce(1L, (a, b) -> a * b);
+    }
 }

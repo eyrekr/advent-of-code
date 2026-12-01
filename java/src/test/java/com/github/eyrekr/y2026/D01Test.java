@@ -30,6 +30,6 @@ public class D01Test extends AocTest {
                 76
                 """);
         star1(186276L, 71020800L);
-        star2(-1L, -1L);
+        star2(193050L, 31507434L);
     }
 }
