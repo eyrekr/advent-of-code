@@ -2,7 +2,14 @@ package com.github.eyrekr.immutable;
 
 import com.github.eyrekr.output.Out;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -548,7 +555,7 @@ public final class Longs implements Iterable<Long> {
     }
 
     /**
-     * @return New array with all duplicate values removed duplicates. In other words, only the first occurrence of the value is kept.
+     * @return New array with all duplicate values removed. In other words, only the first occurrence of the value is kept.
      * @complexity O(n)
      */
     public Longs unique() {
@@ -797,6 +804,15 @@ public final class Longs implements Iterable<Long> {
 
     public Longs frequencies() {
         return Longs.fromIterable(histogram().values());
+    }
+
+    /**
+     * @return New array with all duplicate values removed. The output is sorted by the frequency of each element.
+     * @complexity O(n)
+     */
+    public Longs uniqueSortedByFrequency() {
+        final Map<Long, Long> histogram = histogram();
+        return Longs.fromIterable(histogram.keySet()).sortedBy(histogram::get);
     }
 
     @FunctionalInterface

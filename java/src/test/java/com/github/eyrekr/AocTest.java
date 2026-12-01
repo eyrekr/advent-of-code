@@ -106,7 +106,7 @@ public class AocTest {
                 "%-3s  %s%s  %s%16d  %s%16d  @c%8s@@\n",
                 day,
                 sampleAnswerCorrect && answerCorrect ? "@Y" : "@K",
-                star == star1 ? "★ " : "★★",
+                star == star1 ? "x " : "xx",
                 sampleAnswerCorrect ? "@G" : "@R",
                 sampleAnswer,
                 answerCorrect ? "@G" : "@R",
