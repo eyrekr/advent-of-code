@@ -20,7 +20,7 @@ public class D02 extends Aoc {
     final Arr<Integer> program;
 
     D02(final String input) {
-        program = Arr.ofCharactersFromString(input).map(D02::code);
+        program = Arr.ofCharactersFromString(input).map(D02::waypoint);
     }
 
     @Override
@@ -36,10 +36,10 @@ public class D02 extends Aoc {
 
     @Override
     public long star2() {
-        final long[] histogram = new long[256];
-        program.each(c -> histogram[c]++);
+        final long[] histogram = new long[6];
+        program.each(waypoint -> histogram[waypoint]++);
         return Seq.of('r', 'v', 'b', 'g', 'y', 'o') // rearrange waypoints to get the longest distances
-                .map(D02::code)
+                .map(D02::waypoint)
                 .carryMap(
                         new AtomicInteger(0), // previous waypoint
                         (previous, current) -> histogram[current] > 0
@@ -48,7 +48,7 @@ public class D02 extends Aoc {
                 .sum(l -> l);
     }
 
-    static int code(final char ch) {
+    static int waypoint(final char ch) {
         return switch (ch) {
             case 'r' -> 0;
             case 'o' -> 1;
