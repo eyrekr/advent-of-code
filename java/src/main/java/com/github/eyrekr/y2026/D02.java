@@ -3,9 +3,11 @@ package com.github.eyrekr.y2026;
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.immutable.Arr;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class D02 extends Aoc {
 
-    static final long[][] d = {
+    static final int[][] d = {
             {6, 1, 2, 3, 4, 5},
             {5, 6, 1, 2, 3, 4},
             {4, 5, 6, 1, 2, 3},
@@ -13,19 +15,20 @@ public class D02 extends Aoc {
             {2, 3, 4, 5, 6, 1},
             {1, 2, 3, 4, 5, 6},
     };
-    final Arr<Character> program;
+
+    final Arr<Integer> program;
 
     D02(final String input) {
-        program = Arr.ofCharactersFromString(input);
+        program = Arr.ofCharactersFromString(input).map(D02::code);
     }
 
     @Override
     public long star1() {
         long distance = 0;
-        char previous = 'r';
-        for (final char c : program) {
-            distance += distance(previous, c);
-            previous = c;
+        int previous = 0;
+        for (final int current : program) {
+            distance += d[previous][current];
+            previous = current;
         }
         return distance;
     }
@@ -35,30 +38,29 @@ public class D02 extends Aoc {
         final long[] histogram = new long[256];
         program.each(c -> histogram[c]++);
 
-        long distance = 0;
-        char prev = 'r';
-        for (final char c : "rvbgyo".toCharArray()) {// rearrange for longest distances
-            if (histogram[c] > 0) {
-                distance += distance(prev, c) + (histogram[c] - 1) * 6;
-                prev = c;
-            }
-        }
-        return distance;
+        final AtomicInteger previous = new AtomicInteger(0);
+        return Arr.of('r', 'v', 'b', 'g', 'y', 'o') // rearrange for longest distances
+                .map(D02::code)
+                .mapToLongs(current -> {
+                    if (histogram[current] > 0) {
+                        final long distance = d[previous.get()][current] + (histogram[current] - 1) * 6;
+                        previous.set(current);
+                        return distance;
+                    }
+                    return 0L;
+                })
+                .sum();
     }
 
-    long distance(final char a, final char b) {
-        return d[code(a)][code(b)];
-    }
-
-    int code(final char c) {
-        return switch (c) {
+    static int code(final char ch) {
+        return switch (ch) {
             case 'r' -> 0;
             case 'o' -> 1;
             case 'y' -> 2;
             case 'g' -> 3;
             case 'b' -> 4;
             case 'v' -> 5;
-            default -> throw new IllegalArgumentException("Unexpected: " + c);
+            default -> throw new IllegalArgumentException("Unexpected: " + ch);
         };
     }
 }
