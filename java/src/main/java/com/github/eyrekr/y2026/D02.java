@@ -5,7 +5,6 @@ import com.github.eyrekr.immutable.Arr;
 
 public class D02 extends Aoc {
 
-    static final Arr<Character> Waypoints = Arr.ofCharactersFromString("roygbv");
     static final long[][] d = {
             {6, 1, 2, 3, 4, 5},
             {5, 6, 1, 2, 3, 4},
@@ -22,13 +21,11 @@ public class D02 extends Aoc {
 
     @Override
     public long star1() {
-
         long distance = 0;
+        char previous = 'r';
         for (final char c : program) {
-            distance++;
-            for (int i = 0; i < Waypoints.length; i++)
-                if (Waypoints.at(distance) == c) break;
-                else distance++;
+            distance += distance(previous, c);
+            previous = c;
         }
         return distance;
     }
