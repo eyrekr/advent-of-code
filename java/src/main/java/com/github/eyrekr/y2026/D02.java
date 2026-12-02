@@ -2,6 +2,7 @@ package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.immutable.Arr;
+import com.github.eyrekr.immutable.Seq;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -37,21 +38,14 @@ public class D02 extends Aoc {
     public long star2() {
         final long[] histogram = new long[256];
         program.each(c -> histogram[c]++);
-
-        record Carry(long distance, int previous) {
-            Carry with(long distance, int previous) {
-                return new Carry(this.distance + distance, previous);
-            }
-        }
-
-        return Arr.of('r', 'v', 'b', 'g', 'y', 'o') // rearrange for longest distances
+        return Seq.of('r', 'v', 'b', 'g', 'y', 'o') // rearrange waypoints to get the longest distances
                 .map(D02::code)
-                .reduce(
-                        new Carry(0L, 0),
-                        (carry, current) -> histogram[current] > 0
-                                ? carry.with(d[carry.previous][current] + (histogram[current] - 1) * 6, current)
-                                : carry)
-                .distance;
+                .carryMap(
+                        new AtomicInteger(0), // previous waypoint
+                        (previous, current) -> histogram[current] > 0
+                                ? d[previous.getAndSet(current)][current] + (histogram[current] - 1) * 6
+                                : 0L)
+                .sum(l -> l);
     }
 
     static int code(final char ch) {
