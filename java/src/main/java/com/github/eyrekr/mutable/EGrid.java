@@ -564,10 +564,18 @@ public class EGrid {
         }
 
         public It bfs() {
-            return bfs(Arr.of(Direction.Up, Direction.Down, Direction.Left, Direction.Right));
+            return bfs(Arr.of(Direction.Up, Direction.Down, Direction.Left, Direction.Right), it -> true);
         }
 
         public It bfs(final Arr<Direction> directions) {
+            return bfs(directions, it -> true);
+        }
+
+        public It bfs(final Predicate<It> predicate) {
+            return bfs(Arr.of(Direction.Up, Direction.Down, Direction.Left, Direction.Right), predicate);
+        }
+
+        public It bfs(final Arr<Direction> directions, final Predicate<It> predicate) {
             final Arr<It> queue = Arr.of(this);
             while (queue.isNotEmpty()) {
                 final It it = queue.removeFirst();
@@ -576,11 +584,42 @@ public class EGrid {
                 directions
                         .map(direction -> it.duplicate().go(direction))
                         .where(It::inside)
+                        .where(predicate)
                         .where(neighbour -> neighbour.isNot(State.Closed))
                         .each(neighbour -> neighbour.setValue(it.value() + 1))
                         .each(queue::addLast);
             }
             return this;
+        }
+
+        public Arr<It> shortestPathTo(final It end) {
+            return shortestPathTo(end, Arr.of(Direction.Up, Direction.Down, Direction.Left, Direction.Right), it -> true);
+        }
+
+        public Arr<It> shortestPathTo(final It end, final Arr<Direction> directions) {
+            return shortestPathTo(end, directions, it -> true);
+        }
+
+        public Arr<It> shortestPathTo(final It end, final Predicate<It> predicate) {
+            return shortestPathTo(end, Arr.of(Direction.Up, Direction.Down, Direction.Left, Direction.Right), predicate);
+        }
+
+        public Arr<It> shortestPathTo(final It end, final Arr<Direction> directions, final Predicate<It> predicate) {
+            bfs(directions, predicate);
+            if (end.is(0)) return Arr.empty(); // unreachable
+
+            final Predicate<It> predicateOrStart = predicate.or(this::hasSamePositionAs);
+            final Arr<It> path = Arr.of(end);
+            while (path.getFirst().value() > 0) {
+                final It current = path.getFirst();
+                path.addFirst(directions
+                        .map(direction -> current.duplicate().go(direction))
+                        .where(It::inside)
+                        .where(predicateOrStart)
+                        .where(neighbour -> neighbour.is(current.value() - 1))
+                        .getFirst());
+            }
+            return path;
         }
 
         @Override

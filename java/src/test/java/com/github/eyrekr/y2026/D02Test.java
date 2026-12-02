@@ -6,10 +6,7 @@ public class D02Test extends AocTest {
 
     D02Test() {
         constructor(D02::new);
-        sample("""
-                ?
-                """);
-        star1(-1L, -1L);
-        star2(-1L, -1L);
+        star1("obbvb", 16L, 3341L);
+        star2("rybryb", 32L, 5497L);
     }
 }

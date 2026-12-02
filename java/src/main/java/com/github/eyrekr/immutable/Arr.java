@@ -5,8 +5,22 @@ import com.github.eyrekr.output.Out;
 import org.apache.commons.lang3.StringUtils;
 
 import java.security.SecureRandom;
-import java.util.*;
-import java.util.function.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 
 /**
@@ -285,6 +299,14 @@ public final class Arr<E> implements Iterable<E> {
     public boolean has(final E value) {
         for (int i = 0; i < length; i++) if (Objects.equals(at(i), value)) return true;
         return false;
+    }
+
+    /**
+     * @return Position of the first occurrence of the element in the array.
+     */
+    public int arg(final E value) {
+        for (int i = 0; i < length; i++) if (Objects.equals(at(i), value)) return i;
+        return -1;
     }
 
     /**
