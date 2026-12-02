@@ -38,18 +38,20 @@ public class D02 extends Aoc {
         final long[] histogram = new long[256];
         program.each(c -> histogram[c]++);
 
-        final AtomicInteger previous = new AtomicInteger(0);
+        record Carry(long distance, int previous) {
+            Carry with(long distance, int previous) {
+                return new Carry(this.distance + distance, previous);
+            }
+        }
+
         return Arr.of('r', 'v', 'b', 'g', 'y', 'o') // rearrange for longest distances
                 .map(D02::code)
-                .mapToLongs(current -> {
-                    if (histogram[current] > 0) {
-                        final long distance = d[previous.get()][current] + (histogram[current] - 1) * 6;
-                        previous.set(current);
-                        return distance;
-                    }
-                    return 0L;
-                })
-                .sum();
+                .reduce(
+                        new Carry(0L, 0),
+                        (carry, current) -> histogram[current] > 0
+                                ? carry.with(d[carry.previous][current] + (histogram[current] - 1) * 6, current)
+                                : carry)
+                .distance;
     }
 
     static int code(final char ch) {
