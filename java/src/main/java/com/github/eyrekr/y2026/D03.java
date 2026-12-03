@@ -4,7 +4,6 @@ import com.github.eyrekr.Aoc;
 import com.github.eyrekr.mutable.Arr;
 import com.github.eyrekr.mutable.EGrid;
 import com.github.eyrekr.mutable.EGrid.It;
-import org.apache.commons.lang3.BooleanUtils;
 
 public class D03 extends Aoc {
 
@@ -18,7 +17,7 @@ public class D03 extends Aoc {
 
     @Override
     public long star1() {
-        return trees.prodUpperTriangleWith(trees, this::isSquare).countWhere(BooleanUtils::isTrue);
+        return trees.prodUpperTriangleWith(trees, this::isSquare).count(true);
     }
 
     boolean isSquare(final It a, final It c) {
@@ -30,7 +29,7 @@ public class D03 extends Aoc {
 
     @Override
     public long star2() {
-        return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).countWhere(BooleanUtils::isTrue) / 2;
+        return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).count(true) / 2;
     }
 
     boolean isRotatedSquare(final It a, final It c) {
