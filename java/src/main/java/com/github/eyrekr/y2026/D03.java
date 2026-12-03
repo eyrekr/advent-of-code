@@ -4,8 +4,6 @@ import com.github.eyrekr.Aoc;
 import com.github.eyrekr.mutable.Arr;
 import com.github.eyrekr.mutable.EGrid;
 import com.github.eyrekr.mutable.EGrid.It;
-import com.github.eyrekr.mutable.State;
-import com.github.eyrekr.output.Out;
 import com.github.eyrekr.raster.Direction;
 
 public class D03 extends Aoc {
@@ -18,14 +16,7 @@ public class D03 extends Aoc {
 
     @Override
     public long star1() {
-        final long result = grid.where(Symbol.Tree).sum(this::countSquares);
-        grid.print(it -> {
-            if (it.is(Symbol.Tree)) {
-                if (it.is(State.Open)) return "@r#@@";
-                else return "#";
-            } else return ".";
-        });
-        return result;
+        return grid.where(Symbol.Tree).sum(this::countSquares);
     }
 
     long countSquares(final It a) {
@@ -38,14 +29,7 @@ public class D03 extends Aoc {
             int steps = a.manhattanDistanceTo(b);
             final It a2 = a.duplicate().setDirection(Direction.Down).go(steps);
             final It b2 = b.duplicate().setDirection(Direction.Down).go(steps);
-            if (a2.is(Symbol.Tree) && a2.inside() && b2.is(Symbol.Tree) && b2.inside()) {
-                squares++;
-                a.setState(State.Open);
-                a2.setState(State.Open);
-                b.setState(State.Open);
-                b2.setState(State.Open);
-            }
-
+            if (a2.is(Symbol.Tree) && a2.inside() && b2.is(Symbol.Tree) && b2.inside()) squares++;
             b.go();
         }
 
