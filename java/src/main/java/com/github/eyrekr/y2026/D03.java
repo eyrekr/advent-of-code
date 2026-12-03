@@ -29,6 +29,7 @@ public class D03 extends Aoc {
 
     @Override
     public long star2() {
+        // divide by 2, because we get the same square ABCD for upper edge AB and BC :facepalm:
         return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).count(true) / 2;
     }
 
