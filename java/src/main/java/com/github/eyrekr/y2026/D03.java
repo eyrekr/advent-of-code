@@ -29,13 +29,12 @@ public class D03 extends Aoc {
 
     @Override
     public long star2() {
-        // divide by 2, because we get the same square ABCD for upper edge AB and BC :facepalm:
+        // divide by 2, because we get the same square ABCD for edges AB and BC :facepalm:
         return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).count(true) / 2;
     }
 
     boolean isRotatedSquare(final It a, final It b) {
         final int vx = b.x - a.x, vy = b.y - a.y;
-        if (vx == 0 && vy == 0) return false; // remove degenerate squares
         return grid.it(a.x - vy, a.y + vx).is(Symbol.Tree)
                 && grid.it(b.x - vy, b.y + vx).is(Symbol.Tree);
     }
