@@ -20,16 +20,17 @@ public class D03 extends Aoc {
         return trees.prodUpperTriangleWith(trees, this::isSquare).count(true);
     }
 
-    boolean isSquare(final It a, final It c) {
-        return a.x < c.x // remove degenerate squares
-                && c.x - a.x == c.y - a.y // make sure they are squares (edges have the same length)
-                && grid.it(a.x, c.y).is(Symbol.Tree)
-                && grid.it(c.x, a.y).is(Symbol.Tree);
+    boolean isSquare(final It a, final It b) {
+        final int size = b.x - a.x;
+        return size > 0 // remove degenerate squares
+                && a.y == b.y // the edge is horizontal
+                && grid.it(a.x, a.y + size).is(Symbol.Tree)
+                && grid.it(b.x, b.y + size).is(Symbol.Tree);
     }
 
     @Override
     public long star2() {
-        // divide by 2, because we get the same square ABCD for edges AB and BC :facepalm:
+        // divide by 2, because we get the same square ABCD for edges AB and AD :facepalm:
         return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).count(true) / 2;
     }
 
