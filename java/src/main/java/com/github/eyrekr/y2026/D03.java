@@ -22,18 +22,23 @@ public class D03 extends Aoc {
     }
 
     boolean isSquare(final It a, final It c) {
-        return a.x < c.x && c.x - a.x == c.y - a.y && grid.it(a.x, c.y).is(Symbol.Tree) && grid.it(c.x, a.y).is(Symbol.Tree);
+        return a.x < c.x // remove degenerate squares
+                && c.x - a.x == c.y - a.y // make sure they are squares (edges have the same length)
+                && grid.it(a.x, c.y).is(Symbol.Tree)
+                && grid.it(c.x, a.y).is(Symbol.Tree);
     }
 
     @Override
     public long star2() {
-        return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).countWhere(BooleanUtils::isTrue);
+        return trees.prodUpperTriangleWith(trees, this::isRotatedSquare).countWhere(BooleanUtils::isTrue) / 2;
     }
 
     boolean isRotatedSquare(final It a, final It c) {
-        if ((a.x + c.x) % 2 == 1 || (a.y + c.y) % 2 == 1) return false;
-        final int sx = (a.x + c.x) / 2, sy = (a.y + c.y) / 2, vx = a.x - sx, vy = a.y - sy;
-        return grid.it(sx - vy, sy + vx).is(Symbol.Tree) && grid.it(sx + vy, sy - vx).is(Symbol.Tree);
+        final int vx = c.x - a.x, vy = c.y - a.y;
+        // if only one of them is mid-point, the math does not work, but when both are, it fits
+        if (vx % 2 != 0 ^ vy % 2 != 0) return false;
+        return grid.it((a.x + c.x - vy) / 2, (a.y + c.y + vx) / 2).is(Symbol.Tree)
+                && grid.it((a.x + c.x + vy) / 2, (a.y + c.y - vx) / 2).is(Symbol.Tree);
     }
 
     interface Symbol {

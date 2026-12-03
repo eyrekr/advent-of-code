@@ -23,6 +23,6 @@ public class D03Test extends AocTest {
                         ..#....
                         ....#..
                         """,
-                6L, -1L);
+                6L, 1980L);
     }
 }
