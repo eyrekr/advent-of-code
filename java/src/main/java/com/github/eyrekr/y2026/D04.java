@@ -16,7 +16,7 @@ public class D04 extends Aoc {
 
     @Override
     public long star1() {
-        return barcodes.map(this::shortestPattern).toLongs(a -> a.length).sum();
+        return barcodes.map(this::shortestPattern).toLongs(pattern -> pattern.length).sum();
     }
 
     @Override
@@ -57,6 +57,7 @@ public class D04 extends Aoc {
                 else return PatternNotFound;
             }
         }
+
         return pattern;
     }
 
