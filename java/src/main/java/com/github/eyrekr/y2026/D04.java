@@ -20,30 +20,30 @@ public class D04 extends Aoc {
     }
 
     char[] shortestPattern(final char[] barcode) {
-        for (int i = 1; i <= barcode.length; i++) {
-            final char[][] slices = slice(barcode, i);
+        for (int sliceLength = 1; sliceLength <= barcode.length; sliceLength++) {
+            final char[][] slices = slice(barcode, sliceLength);
             final char[] pattern = pattern(slices);
             if (pattern != PatternNotFound) return pattern;
         }
         return barcode;
     }
 
-    char[][] slice(final char[] barcode, final int l) {
-        final int n = barcode.length / l + (barcode.length % l == 0 ? 0 : 1);
-        final char[][] slices = new char[n][l];
+    char[][] slice(final char[] barcode, final int sliceLength) {
+        final int n = barcode.length / sliceLength + (barcode.length % sliceLength == 0 ? 0 : 1);
+        final char[][] slices = new char[n][sliceLength];
         for (int i = 0; i < n; i++)
-            for (int j = 0; j < l; j++)
-                slices[i][j] = i * l + j < barcode.length ? barcode[i * l + j] : Symbol.Any;
+            for (int j = 0; j < sliceLength; j++)
+                slices[i][j] = i * sliceLength + j < barcode.length ? barcode[i * sliceLength + j] : Symbol.Any;
         return slices;
     }
 
     char[] pattern(final char[][] slices) {
-        final int l = slices[0].length;
-        final char[] pattern = new char[l];
+        final int sliceLength = slices[0].length;
+        final char[] pattern = new char[sliceLength];
         Arrays.fill(pattern, Symbol.Any);
 
         for (final char[] slice : slices) {
-            for (int i = 0; i < l; i++) {
+            for (int i = 0; i < sliceLength; i++) {
                 if (slice[i] == pattern[i]) ;
                 else if (slice[i] == Symbol.Any) ;
                 else if (pattern[i] == Symbol.Any) pattern[i] = slice[i];
