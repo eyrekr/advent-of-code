@@ -20,12 +20,12 @@ public class D04 extends Aoc {
     }
 
     char[] shortestPattern(final char[] barcode) {
-        for (int i = 1; i < barcode.length; i++) {
+        for (int i = 1; i <= barcode.length; i++) {
             final char[][] slices = slice(barcode, i);
             final char[] pattern = pattern(slices);
             if (pattern != PatternNotFound) return pattern;
         }
-        throw new IllegalStateException("no pattern found");
+        throw new IllegalStateException("no pattern found for barcode " + String.valueOf(barcode));
     }
 
     char[][] slice(final char[] barcode, final int l) {

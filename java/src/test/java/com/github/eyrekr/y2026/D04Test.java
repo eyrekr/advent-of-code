@@ -14,7 +14,7 @@ public class D04Test extends AocTest {
                         ??b?????
                         ???
                         """,
-                16L, -1L);
+                16L, 7956L);
         star2("""
                         ?
                         """,
