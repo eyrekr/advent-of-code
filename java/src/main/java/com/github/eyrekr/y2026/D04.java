@@ -25,7 +25,7 @@ public class D04 extends Aoc {
             final char[] pattern = pattern(slices);
             if (pattern != PatternNotFound) return pattern;
         }
-        throw new IllegalStateException("no pattern found for barcode " + String.valueOf(barcode));
+        return barcode;
     }
 
     char[][] slice(final char[] barcode, final int l) {
