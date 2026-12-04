@@ -19,6 +19,13 @@ public class D04 extends Aoc {
         return barcodes.map(this::shortestPattern).toLongs(a -> a.length).sum();
     }
 
+    @Override
+    public long star2() {
+        final char[] barcode = barcodes.reduce(new StringBuilder(), StringBuilder::append).toString().toCharArray();
+        return shortestPattern(barcode).length;
+
+    }
+
     char[] shortestPattern(final char[] barcode) {
         for (int sliceLength = 1; sliceLength <= barcode.length; sliceLength++) {
             final char[][] slices = slice(barcode, sliceLength);
