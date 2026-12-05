@@ -41,7 +41,7 @@ public class D05 extends Aoc {
 
         final Arr<Long> queue = Arr.of(0L);
         queue.whileNotEmpty(value -> buttons
-                .map(button -> button.pressButNotExceedFourDigits(value))
+                .map(button -> button.pressButDoNotExceedFourDigits(value))
                 .where(reachable::add)
                 .each(queue::addLast));
 
@@ -52,7 +52,7 @@ public class D05 extends Aoc {
     interface Button {
         long press(long value);
 
-        default long pressButNotExceedFourDigits(long value) {
+        default long pressButDoNotExceedFourDigits(long value) {
             final long result = press(value);
             return result > 9999 ? value : result;
         }
