@@ -2,7 +2,6 @@ package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.mutable.Arr;
-import com.github.eyrekr.output.Out;
 import org.apache.commons.lang3.StringUtils;
 
 public class D05 extends Aoc {
@@ -18,9 +17,6 @@ public class D05 extends Aoc {
     // 21313 is too low
     @Override
     public long star1() {
-        Out.print("""
-                D05.star1()
-                """);
         final Arr<Long> obtainableNumbers = Arr.of(0L); // 0 is always obtainable with 0 presses
         for (final Button b1 : buttons) {
             final long valueAfter1stPress = b1.press(0L);
@@ -34,7 +30,7 @@ public class D05 extends Aoc {
                 }
             }
         }
-        return obtainableNumbers.unique().sortedBy(a -> a).print("\n").reduce(0L, Long::sum);
+        return obtainableNumbers.unique().reduce(0L, Long::sum);
     }
 
     @FunctionalInterface
@@ -59,7 +55,7 @@ public class D05 extends Aoc {
                 case String s when s.startsWith("[/") -> value -> value / Character.digit(s.charAt(2), 10);
                 case String s when s.contains("->") -> value -> {
                     final long a = Character.digit(s.charAt(1), 10), b = Character.digit(s.charAt(4), 10);
-                    if (a == value) return b;
+                    if (a == value) return b; // [0->4] when value is 0
                     long result = 0;
                     long position = 1;
                     while (value > 0) {
