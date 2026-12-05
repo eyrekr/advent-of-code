@@ -16,7 +16,6 @@ public class D05 extends Aoc {
         this.buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
     }
 
-    // 21313 is too low
     @Override
     public long star1() {
         final Arr<Long> reachable = Arr.of(0L); // 0 is always obtainable with 0 presses
