@@ -6,9 +6,6 @@ public class D05Test extends AocTest {
 
     D05Test() {
         constructor(D05::new);
-        star1("""
-                        ?
-                        """,
-                -1L, -1L);
+        star1("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268L, 24395L);
     }
 }
