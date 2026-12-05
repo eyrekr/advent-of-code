@@ -13,8 +13,6 @@ public class D05 extends Aoc {
     final Arr<Button> buttons;
 
     D05(final String input) {
-        // [9] [*9] [/2] [1->9] [oct] [bksp]
-        // [0->4] [/2] [oct] [8] [*7] [1->9] [*6] [bksp] [9]
         this.buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
     }
 
@@ -43,13 +41,11 @@ public class D05 extends Aoc {
         reachable.add(0L);
 
         final Arr<Long> queue = Arr.of(0L);
-        while (queue.isNotEmpty()) {
-            final long value = queue.removeFirst();
-            for (final Button button : buttons) {
-                final long valueAfterPress = button.pressButNotExceedFourDigits(value);
-                if (reachable.add(valueAfterPress)) queue.addLast(valueAfterPress); // we see the value for the 1st time
-            }
-        }
+        queue.whileNotEmpty(value -> buttons
+                .map(button -> button.pressButNotExceedFourDigits(value))
+                .where(reachable::add)
+                .each(queue::addLast));
+
         return Longs.fromIterable(reachable).sum();
     }
 
@@ -80,7 +76,7 @@ public class D05 extends Aoc {
                 case String s when s.startsWith("[/") -> value -> value / Character.digit(s.charAt(2), 10);
                 case String s when s.contains("->") -> value -> {
                     final long a = Character.digit(s.charAt(1), 10), b = Character.digit(s.charAt(4), 10);
-                    if (a == value) return b; // [0->4] when value is 0
+                    if (a == value) return b; // handle correctly [0->4] when value is 0
                     long result = 0;
                     long position = 1;
                     while (value > 0) {
