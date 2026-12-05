@@ -1,8 +1,12 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
+import com.github.eyrekr.immutable.Longs;
 import com.github.eyrekr.mutable.Arr;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class D05 extends Aoc {
 
@@ -17,25 +21,46 @@ public class D05 extends Aoc {
     // 21313 is too low
     @Override
     public long star1() {
-        final Arr<Long> obtainableNumbers = Arr.of(0L); // 0 is always obtainable with 0 presses
+        final Arr<Long> reachable = Arr.of(0L); // 0 is always obtainable with 0 presses
         for (final Button b1 : buttons) {
             final long valueAfter1stPress = b1.press(0L);
-            obtainableNumbers.addLast(valueAfter1stPress);
+            reachable.addLast(valueAfter1stPress);
             for (final Button b2 : buttons) {
                 final long valueAfter2ndPress = b2.press(valueAfter1stPress);
-                obtainableNumbers.addLast(valueAfter2ndPress);
+                reachable.addLast(valueAfter2ndPress);
                 for (final Button b3 : buttons) {
                     final long valueAfter3rdPress = b3.press(valueAfter2ndPress);
-                    obtainableNumbers.addLast(valueAfter3rdPress);
+                    reachable.addLast(valueAfter3rdPress);
                 }
             }
         }
-        return obtainableNumbers.unique().reduce(0L, Long::sum);
+        return reachable.unique().reduce(0L, Long::sum);
+    }
+
+    @Override
+    public long star2() {
+        final Set<Long> reachable = new HashSet<>();
+        reachable.add(0L);
+
+        final Arr<Long> queue = Arr.of(0L);
+        while (queue.isNotEmpty()) {
+            final long value = queue.removeFirst();
+            for (final Button button : buttons) {
+                final long valueAfterPress = button.pressButNotExceedFourDigits(value);
+                if (reachable.add(valueAfterPress)) queue.addLast(valueAfterPress); // we see the value for the 1st time
+            }
+        }
+        return Longs.fromIterable(reachable).sum();
     }
 
     @FunctionalInterface
     interface Button {
         long press(long value);
+
+        default long pressButNotExceedFourDigits(long value) {
+            final long result = press(value);
+            return result > 9999 ? value : result;
+        }
 
         static Button from(final String button) {
             return switch (button) {
