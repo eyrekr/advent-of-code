@@ -44,15 +44,17 @@ public class D07 extends Aoc {
         return 0L;
     }
 
-    At find(final String name, final Map<String, At> finalLocations, final Set<String> visitedLocations) {
+    At find(final String name, final Map<String, At> finalLocations, final Set<Instruction> seen) {
         Out.print("find(%s)\n", name);
         if (finalLocations.containsKey(name)) return finalLocations.get(name);
         final Arr<Instruction> candidates = instructions
-                .where(instruction -> instruction.hasName(name) && !visitedLocations.contains(instruction.name()));
+                .where(instruction -> instruction.hasName(name))
+                .where(not(seen::contains));
         candidates.print("\n", (instr, i, first, last) -> "           " + (i + 1) + ": " + instr);
         final Instruction candidate = firstAndOnly(candidates);
-        visitedLocations.add(candidate.name());
-        return evaluate(candidate, finalLocations, visitedLocations);
+        seen.add(candidate);
+        if (candidate instanceof final From from) seen.add(from.inverted());
+        return evaluate(candidate, finalLocations, seen);
     }
 
     /*
@@ -66,13 +68,16 @@ public class D07 extends Aoc {
     Then, instruction like "X is between PCH and FTH" can be resolved not by resolving it directly,
     but by checking if there is another location with the same instruction: "CD is between FTH and PCH".
      */
-    At evaluate(final Instruction instruction, final Map<String, At> finalLocations, final Set<String> visitedLocations) {
+    At evaluate(final Instruction instruction, final Map<String, At> finalLocations, final Set<Instruction> seen) {
         Out.print("evaluate(%s)\n", instruction);
         if (needsAlternative(instruction)) {
             Out.print(" - needs alternative\n");
             final Instruction alternative = findAlternative(instruction);
             Out.print(" - alternative: %s\n", alternative);
-            final At finalLocation = evaluate(alternative, finalLocations, visitedLocations);
+            seen.add(alternative);
+            if (alternative instanceof final From from) seen.add(from.inverted());
+
+            final At finalLocation = evaluate(alternative, finalLocations, seen);
             finalLocations.put(finalLocation.name(), finalLocation);
             return finalLocation;
         }
@@ -80,11 +85,11 @@ public class D07 extends Aoc {
         final At finalLocation = switch (instruction) {
             case At at -> at;
             case From from -> {
-                final At source = find(from.s, finalLocations, visitedLocations);
+                final At source = find(from.s, finalLocations, seen);
                 yield new At(from.name, from.dx + source.x, from.dy + source.y);
             }
             case Between between -> {
-                final At a = find(between.a, finalLocations, visitedLocations), b = find(between.b, finalLocations, visitedLocations);
+                final At a = find(between.a, finalLocations, seen), b = find(between.b, finalLocations, seen);
                 yield new At(between.name, (a.x + b.x) / 2, (a.y + b.y) / 2);
             }
         };
