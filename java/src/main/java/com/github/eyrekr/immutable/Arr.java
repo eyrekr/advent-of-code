@@ -691,6 +691,11 @@ public final class Arr<E> implements Iterable<E> {
         return this;
     }
 
+    public Arr<E> each(final ContextConsumer<? super E> consumer) {
+        for (int i = 0; i < length; i++) consumer.accept(at(i), i, i == 0, i == length - 1);
+        return this;
+    }
+
     public Arr<E> print() {
         return print(" ");
     }
@@ -798,6 +803,11 @@ public final class Arr<E> implements Iterable<E> {
     @FunctionalInterface
     public interface ContextFunction<E, R> {
         R apply(E e, int i, boolean first, boolean last);
+    }
+
+    @FunctionalInterface
+    public interface ContextConsumer<E> {
+        void accept(E e, int i, boolean first, boolean last);
     }
 
     public record Partition<E>(Arr<E> matching, Arr<E> rest) {
