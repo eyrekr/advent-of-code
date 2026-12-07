@@ -38,7 +38,7 @@ public class D07 extends Aoc {
                 final At a = find(from.a);
                 final At location = new At(name, a.x + from.dx, a.y + from.dy);
                 locations.put(name, location);
-                Out.print("%-10s %d,%d\n", location.name, location.x, location.y);
+                //Out.print("%-10s %d,%d\n", location.name, location.x, location.y);
                 yield location;
             }
             case Between between -> {
@@ -46,7 +46,7 @@ public class D07 extends Aoc {
                 final At b = find(between.b());
                 final At location = new At(name, (a.x + b.x) / 2, (a.y + b.y) / 2);
                 locations.put(name, location);
-                Out.print("%-10s %d,%d\n", location.name, location.x, location.y);
+                //Out.print("%-10s %d,%d\n", location.name, location.x, location.y);
                 yield location;
             }
             case null -> throw new IllegalStateException("Cannot find " + name);
