@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -601,6 +602,15 @@ public final class Arr<E> implements Iterable<E> {
         Seq<E> seq = Seq.empty();
         for (int i = length - 1; i >= 0; i--) seq = seq.addFirst(at(i));
         return seq;
+    }
+
+    public <K> Map<K, E> toMap(final Function<? super E, ? extends K> key) {
+        final Map<K, E> map = new LinkedHashMap<>();
+        for (int i = 0; i < length; i++) {
+            final E value = at(i);
+            map.put(key.apply(value), value);
+        }
+        return map;
     }
 
     public Map<E, Long> frequencies() {
