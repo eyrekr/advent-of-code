@@ -5,6 +5,7 @@ import com.github.eyrekr.immutable.Arr;
 import com.github.eyrekr.output.Out;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -31,22 +32,27 @@ public class D07 extends Aoc {
     //10185,13797
     @Override
     public long star1() {
-        final At shovel = find(Name.Shovel, new HashMap<>());
+        final At shovel = find(Name.Shovel, new HashMap<>(), new HashSet<>());
         Out.print("%s %d,%d\n", shovel.name, shovel.x, shovel.y);
         return 0L;
     }
 
     @Override
     public long star2() {
-        final At barrel = find(Name.BarrelOfQuantumUncertainty, new HashMap<>());
+        final At barrel = find(Name.BarrelOfQuantumUncertainty, new HashMap<>(), new HashSet<>());
         Out.print("%s %d,%d\n", barrel.name, barrel.x, barrel.y);
         return 0L;
     }
 
-    At find(final String name, final Map<String, At> finalLocations) {
+    At find(final String name, final Map<String, At> finalLocations, final Set<String> visitedLocations) {
         Out.print("find(%s)\n", name);
         if (finalLocations.containsKey(name)) return finalLocations.get(name);
-        return evaluate(firstAndOnly(instructions.where(instruction -> instruction.hasName(name))), finalLocations);
+        final Arr<Instruction> candidates = instructions
+                .where(instruction -> instruction.hasName(name) && !visitedLocations.contains(instruction.name()));
+        candidates.print("\n", (instr, i, first, last) -> "           " + (i + 1) + ": " + instr);
+        final Instruction candidate = firstAndOnly(candidates);
+        visitedLocations.add(candidate.name());
+        return evaluate(candidate, finalLocations, visitedLocations);
     }
 
     /*
@@ -60,13 +66,13 @@ public class D07 extends Aoc {
     Then, instruction like "X is between PCH and FTH" can be resolved not by resolving it directly,
     but by checking if there is another location with the same instruction: "CD is between FTH and PCH".
      */
-    At evaluate(final Instruction instruction, final Map<String, At> finalLocations) {
+    At evaluate(final Instruction instruction, final Map<String, At> finalLocations, final Set<String> visitedLocations) {
         Out.print("evaluate(%s)\n", instruction);
         if (needsAlternative(instruction)) {
             Out.print(" - needs alternative\n");
             final Instruction alternative = findAlternative(instruction);
             Out.print(" - alternative: %s\n", alternative);
-            final At finalLocation = evaluate(alternative, finalLocations);
+            final At finalLocation = evaluate(alternative, finalLocations, visitedLocations);
             finalLocations.put(finalLocation.name(), finalLocation);
             return finalLocation;
         }
@@ -74,11 +80,11 @@ public class D07 extends Aoc {
         final At finalLocation = switch (instruction) {
             case At at -> at;
             case From from -> {
-                final At source = find(from.s, finalLocations);
+                final At source = find(from.s, finalLocations, visitedLocations);
                 yield new At(from.name, from.dx + source.x, from.dy + source.y);
             }
             case Between between -> {
-                final At a = find(between.a, finalLocations), b = find(between.b, finalLocations);
+                final At a = find(between.a, finalLocations, visitedLocations), b = find(between.b, finalLocations, visitedLocations);
                 yield new At(between.name, (a.x + b.x) / 2, (a.y + b.y) / 2);
             }
         };
