@@ -83,6 +83,18 @@ class GaussJordanEliminationTest {
     }
 
     @Test
+    void testFreeColumnInTheMiddle() {
+        final var a = new long[][]{
+                {1, 1, 1, 6},
+                {0, 0, 1, 3}};
+        final var b = GaussJordanElimination.solve(M.toRational(a));
+        M.print(b, 3);
+        assertThat(b).isEqualTo(M.toRational(new long[][]{
+                {1, 1, 0, 3},
+                {0, 0, 1, 3}}));
+    }
+
+    @Test
     void testUnit() {
         final var a = M.unitOfRationals(5);
         final var b = GaussJordanElimination.solve(a);

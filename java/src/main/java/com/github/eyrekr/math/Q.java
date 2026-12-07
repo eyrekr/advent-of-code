@@ -1,6 +1,8 @@
 package com.github.eyrekr.math;
 
 public final class Q implements Comparable<Q> {
+
+    // interned values
     public static final Q Zero = new Q(0, 1, true, false, false, "0");
     public static final Q One = new Q(1, 1, false, false, true, "1");
     public static final Q NegativeOne = new Q(-1, 1, false, true, false, "-1");
@@ -99,6 +101,18 @@ public final class Q implements Comparable<Q> {
 
     public boolean is(final Q that) {
         return this.equals(that);
+    }
+
+    public boolean isNot(final long a) {
+        return !is(a);
+    }
+
+    public boolean isNot(final long a, final long b) {
+        return !is(a, b);
+    }
+
+    public boolean isNot(final Q that) {
+        return !isNot(that);
     }
 
     public boolean isInteger() {
