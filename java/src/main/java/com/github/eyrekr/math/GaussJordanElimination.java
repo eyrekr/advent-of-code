@@ -1,73 +1,83 @@
 package com.github.eyrekr.math;
 
-public final class GaussJordanElimination {
+
+/**
+ * Rows and columns are zero indexed (adhering to coding conventions, not mathematical conventions).
+ * <pre>
+ * A = m🞨n = 3🞨4
+ *               <- j ->
+ *             0   1   2   3
+ *          ──────────────────
+ *  ↑  0    a00 a01 a02 a03
+ *  i   1    a10 a11 a12 a13
+ *  ↓  2    a20 a21 a22 a23
+ * </pre>
+ */
+final class GaussJordanElimination {
 
     private final Q[][] a;
     private final int m, n;
 
-    private GaussJordanElimination(final Q[][] a) {
+    GaussJordanElimination(final Q[][] a) {
         this.a = a;
         this.m = a.length;
         this.n = a[0].length;
     }
 
-    private Q[][] solve(final int limit) {
-        final int l = Math.min(Math.min(a.length, a[0].length), limit);
-        // Gauss -> upper triangular form
-        for (int k = 0; k < l; k++) pivot(k).normalize(k).eliminateDown(k);
-        // Jordan -> diagonal form
-        for (int k = l - 1; k >= 0; k--) eliminateUp(k);
+    Q[][] solve() {
+        final int[] pivotColumns = new int[m];
+        int row = 0;
+
+        // Gauss -> row echelon form
+        for (int c = 0; c < n && row < m; c++) {
+            final int p = findPivotInColumn(row, c);
+            if (p < 0) continue;
+            swapRows(row, p).normalizeRow(row, c).eliminateDown(row, c);
+            pivotColumns[row] = c;
+            row++;
+        }
+
+        // Jordan -> reduced form
+        for (int r = row - 1; r >= 0; r--) eliminateUp(r, pivotColumns[r]);
         return a;
     }
 
-    private GaussJordanElimination pivot(final int j) {
-        int i = j;
-        while (i < m && a[i][j].zero) i++;
-        return i == j || i >= m ? this : swap(i, j);
+    private int findPivotInColumn(final int r, final int c) {
+        for (int i = r; i < m; i++) if (!a[i][c].zero) return i;
+        return -1;
     }
 
-    private GaussJordanElimination swap(final int i1, final int i2) {
-        if (i1 != i2) {
-            final Q[] t = a[i1];
-            a[i1] = a[i2];
-            a[i2] = t;
+    private GaussJordanElimination swapRows(final int r1, final int r2) {
+        if (r1 != r2) {
+            final Q[] t = a[r1];
+            a[r1] = a[r2];
+            a[r2] = t;
         }
         return this;
     }
 
-    private GaussJordanElimination normalize(final int i) {
-        if (a[i][i].zero) return this;
-        final Q f = a[i][i].inv();
-        for (int j = i; j < n; j++) a[i][j] = a[i][j].mul(f);
+    private GaussJordanElimination normalizeRow(final int r, final int c) {
+        final Q f = a[r][c].inv();
+        for (int j = c; j < n; j++) a[r][j] = a[r][j].mul(f);
         return this;
     }
 
-    private GaussJordanElimination eliminateDown(final int k) {
-        if (a[k][k].zero) return this;
-        for (int i = k + 1; i < m; i++) {
-            if (a[i][k].zero) continue;
-            final Q f = a[i][k].neg();
-            for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
+    private GaussJordanElimination eliminateDown(final int r, final int c) {
+        for (int i = r + 1; i < m; i++) {
+            if (a[i][c].zero) continue;
+            final Q f = a[i][c].neg();
+            for (int j = c; j < n; j++) a[i][j] = a[i][j].add(a[r][j].mul(f));
         }
         return this;
     }
 
-    private GaussJordanElimination eliminateUp(final int k) {
-        if (a[k][k].zero) return this;
-        for (int i = k - 1; i >= 0; i--) {
-            if (a[i][k].zero) continue;
-            final Q f = a[i][k].neg();
-            for (int j = k; j < n; j++) a[i][j] = a[i][j].add(a[k][j].mul(f));
+    private GaussJordanElimination eliminateUp(final int r, final int c) {
+        for (int i = r - 1; i >= 0; i--) {
+            if (a[i][c].zero) continue;
+            final Q f = a[i][c].neg();
+            for (int j = c; j < n; j++) a[i][j] = a[i][j].add(a[r][j].mul(f));
         }
         return this;
-    }
-
-    public static Q[][] solve(final Q[][] a) {
-        return solve(a, Integer.MAX_VALUE);
-    }
-
-    public static Q[][] solve(final Q[][] a, final int limit) {
-        return new GaussJordanElimination(a).solve(limit);
     }
 
 }

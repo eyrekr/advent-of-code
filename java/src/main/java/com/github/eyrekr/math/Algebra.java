@@ -1,7 +1,6 @@
 package com.github.eyrekr.math;
 
 import com.github.eyrekr.immutable.Longs;
-import com.github.eyrekr.output.Out;
 
 public final class Algebra {
 
@@ -79,6 +78,10 @@ public final class Algebra {
         Longs divisors = Longs.of(1);
         for (int i = 2; i <= n / 2; i++) if (n % i == 0) divisors = divisors.addLast(i);
         return divisors.addLast(n);
+    }
+
+    public static Q[][] gem(final long[][] a, final long[] b) {
+        return new GaussJordanElimination(M.toRational(M.appendColumn(a, b))).solve();
     }
     //endregion
 }
