@@ -51,10 +51,10 @@ public class D07 extends Aoc {
                         y[i] = at.y;
                     }
                     case From from -> {
-                        a[i][variables.get(from.name)] = -1;
-                        a[i][variables.get(from.s)] = +1;
-                        x[i] = 0;
-                        y[i] = 0;
+                        a[i][variables.get(from.name)] = +1;
+                        a[i][variables.get(from.s)] = -1;
+                        x[i] = from.dx;
+                        y[i] = from.dy;
                     }
                     case Between between -> {
                         a[i][variables.get(between.name)] = -2;
@@ -70,7 +70,7 @@ public class D07 extends Aoc {
                 int barrelY = 0;
                 while (solutionForX[barrelY][barrelX].compareTo(Q.Zero) == 0) barrelY++;
 
-                Out.print("x=%s\n", solutionForX[barrelY][barrelX].div(solutionForX[barrelY][n]));
+                Out.print("x=%s\n", solutionForX[barrelY][n].div(solutionForX[barrelY][barrelX]));
             }
 
             {
@@ -79,7 +79,7 @@ public class D07 extends Aoc {
                 int barrelY = 0;
                 while (solutionForY[barrelY][barrelX].compareTo(Q.Zero) == 0) barrelY++;
 
-                Out.print("y=%s\n", solutionForY[barrelY][barrelX].div(solutionForY[barrelY][n]));
+                Out.print("y=%s\n", solutionForY[barrelY][n].div(solutionForY[barrelY][barrelX]));
             }
         }
 
