@@ -81,7 +81,7 @@ public final class Algebra {
     }
 
     public static Q[] gem(final long[][] a, final long[] b) {
-        return new GaussJordanElimination(a).solve(b);
+        return new GaussJordanElimination(M.toRational(a), M.toRational(b)).solve();
     }
     //endregion
 }

@@ -252,8 +252,25 @@ public final class M {
     }
 
     @ReturnsNewInstance
-    public static Q[][] invert(final long[][] a) {
-        return new GaussJordanElimination(M.toRational(a), 0).solve();
+    public static Q[] toRational(final long[] a) {
+        final Q[] t = new Q[a.length];
+        for (int i = 0; i < a.length; i++) t[i] = Q.of(a[i]);
+        return t;
+    }
+
+    @ReturnsNewInstance
+    public static Q[][] appendColumn(final Q[][] a, final Q[] b) {
+        final int m = a.length, n = a[0].length;
+        if (b.length != m) panic("expected column length %d, got %d", m, b.length);
+        final Q[][] t = new Q[m][n + 1];
+        paste(a, t, 0, 0);
+        for (int i = 0; i < m; i++) t[i][n] = b[i];
+        return t;
+    }
+
+    private static void paste(final Q[][] src, final Q[][] tgt, final int i0, final int j0) {
+        final int m = Math.min(src.length, tgt.length), n = Math.min(src[0].length, tgt[0].length);
+        for (int i = 0; i < m; i++) System.arraycopy(src[i], 0, tgt[i0 + i], j0, n);
     }
 
     public static boolean equals(final Q[][] a, final Q[][] b) {
