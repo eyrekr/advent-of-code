@@ -10,6 +10,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static java.util.function.Predicate.not;
+
 public class D07 extends Aoc {
 
     final Arr<Instruction> instructions;
@@ -35,6 +37,11 @@ public class D07 extends Aoc {
         return 0L;
     }
 
+    At find(final String name, final Map<String, At> finalLocations) {
+        if (finalLocations.containsKey(name)) return finalLocations.get(name);
+        return evaluate(firstAndOnly(instructions.where(instruction -> instruction.hasName(name))), finalLocations);
+    }
+
     /*
     There can be more than one instruction for every location, for example
     1. CD is between FTH and PCH
@@ -46,12 +53,14 @@ public class D07 extends Aoc {
     Then, instruction like "X is between PCH and FTH" can be resolved not by resolving it directly,
     but by checking if there is another location with the same instruction: "CD is between FTH and PCH".
      */
-    At find(final String name, final Map<String, At> finalLocations) {
-        if (finalLocations.containsKey(name)) return finalLocations.get(name);
-        index.get(name);
-    }
-
     At evaluate(final Instruction instruction, final Map<String, At> finalLocations) {
+        if (needsAlternative(instruction)) {
+            final Instruction alternative = findAlternative(instruction);
+            final At finalLocation = evaluate(alternative, finalLocations);
+            finalLocations.put(finalLocation.name(), finalLocation);
+            return finalLocation;
+        }
+
         final At finalLocation = switch (instruction) {
             case At at -> at;
             case From from -> {
@@ -67,8 +76,36 @@ public class D07 extends Aoc {
         return finalLocation;
     }
 
+    boolean needsAlternative(final Instruction instruction) {
+        return switch (instruction) {
+            case At at -> false;
+            case From from -> !existingLocations.contains(from.s);
+            case Between between -> !existingLocations.contains(between.a) || !existingLocations.contains(between.b);
+        };
+    }
+
+    Instruction findAlternative(final Instruction instruction) {
+        final Instruction alias = firstAndOnly(instructions.where(instruction::sameAs).where(not(instruction::equals)));
+        return firstAndOnly(instructions.where(alias::hasTheSameName).where(not(alias::equals)));
+    }
+
+    Instruction firstAndOnly(final Arr<Instruction> instructions) {
+        if (instructions.length != 1) throw new IllegalArgumentException("Unambiguous or not found in " + instructions);
+        return instructions.at(0);
+    }
+
     sealed interface Instruction permits At, From, Between {
         String name();
+
+        default boolean hasTheSameName(final Instruction that) {
+            return that.name().equals(this.name());
+        }
+
+        default boolean hasName(final String name) {
+            return this.name().equals(name);
+        }
+
+        boolean sameAs(Instruction instruction);
 
         static Instruction fromLine(final String line) {
             { // A is at 10606,13707
@@ -98,10 +135,19 @@ public class D07 extends Aoc {
     }
 
     record At(String name, long x, long y) implements Instruction {
+        @Override
+        public boolean sameAs(final Instruction instruction) {
+            return switch (instruction) {
+                case At that -> x == that.x && y == that.y;
+                case From from -> false;
+                case Between between -> false;
+            };
+        }
     }
 
     record From(String name, long dx, long dy, String s) implements Instruction {
-        boolean sameAs(final Instruction instruction) {
+        @Override
+        public boolean sameAs(final Instruction instruction) {
             return switch (instruction) {
                 case At at -> false;
                 case From that -> dx == that.dx && dy == that.dy && s.equals(that.s);
@@ -111,7 +157,8 @@ public class D07 extends Aoc {
     }
 
     record Between(String name, String a, String b) implements Instruction {
-        boolean sameAs(final Instruction instruction) {
+        @Override
+        public boolean sameAs(final Instruction instruction) {
             return switch (instruction) {
                 case At at -> false;
                 case From from -> false;
