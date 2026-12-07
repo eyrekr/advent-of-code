@@ -18,7 +18,13 @@ public class D07 extends Aoc {
     final Set<String> existingLocations;
 
     D07(final String input) {
-        instructions = Arr.ofLinesFromString(input).map(Instruction::fromLine);
+        Arr<Instruction> originalInstructions = Arr.ofLinesFromString(input).map(Instruction::fromLine),
+                invertedFromInstructions = originalInstructions.flatMap(i -> switch (i) {
+                    case At at -> Arr.empty();
+                    case From from -> Arr.of(from.inverted());
+                    case Between between -> Arr.empty();
+                });
+        instructions = originalInstructions.addLast(invertedFromInstructions);
         existingLocations = instructions.map(Instruction::name).toSet();
     }
 
@@ -38,6 +44,7 @@ public class D07 extends Aoc {
     }
 
     At find(final String name, final Map<String, At> finalLocations) {
+        Out.print("find(%s)\n", name);
         if (finalLocations.containsKey(name)) return finalLocations.get(name);
         return evaluate(firstAndOnly(instructions.where(instruction -> instruction.hasName(name))), finalLocations);
     }
@@ -54,8 +61,11 @@ public class D07 extends Aoc {
     but by checking if there is another location with the same instruction: "CD is between FTH and PCH".
      */
     At evaluate(final Instruction instruction, final Map<String, At> finalLocations) {
+        Out.print("evaluate(%s)\n", instruction);
         if (needsAlternative(instruction)) {
+            Out.print(" - needs alternative\n");
             final Instruction alternative = findAlternative(instruction);
+            Out.print(" - alternative: %s\n", alternative);
             final At finalLocation = evaluate(alternative, finalLocations);
             finalLocations.put(finalLocation.name(), finalLocation);
             return finalLocation;
@@ -85,7 +95,10 @@ public class D07 extends Aoc {
     }
 
     Instruction findAlternative(final Instruction instruction) {
-        final Instruction alias = firstAndOnly(instructions.where(instruction::sameAs).where(not(instruction::equals)));
+        Out.print("    -> findAlternative(%s)\n", instruction);
+        final Arr<Instruction> aliases = instructions.where(instruction::sameAs).where(not(instruction::equals));
+        aliases.print("\n", (instr, i, first, last) -> "           " + (i + 1) + ": " + instr);
+        final Instruction alias = firstAndOnly(aliases);
         return firstAndOnly(instructions.where(alias::hasTheSameName).where(not(alias::equals)));
     }
 
@@ -153,6 +166,10 @@ public class D07 extends Aoc {
                 case From that -> dx == that.dx && dy == that.dy && s.equals(that.s);
                 case Between between -> false;
             };
+        }
+
+        From inverted() {
+            return new From(s, -dx, -dy, name);
         }
     }
 
