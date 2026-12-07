@@ -1,6 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.AocTest;
+import org.junit.jupiter.api.Test;
 
 public class D07Test extends AocTest {
 
@@ -19,5 +20,10 @@ public class D07Test extends AocTest {
                         """,
                 0L, 0L);
         star2("X is at 0,0", 0L, 0L);
+    }
+
+    @Test
+    void test() {
+        new D07(input).star2();
     }
 }

@@ -2,6 +2,8 @@ package com.github.eyrekr.immutable;
 
 import com.github.eyrekr.common.Just;
 import com.github.eyrekr.output.Out;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import org.apache.commons.lang3.StringUtils;
 
 import java.security.SecureRandom;
@@ -473,6 +475,19 @@ public final class Arr<E> implements Iterable<E> {
             else rest = rest.addLast(value);
         }
         return new Partition<>(matching, rest);
+    }
+
+    /**
+     * @return Multimap with buckets for each group.
+     * @complexity O(n)
+     */
+    public <K> Multimap<K, E> groupBy(final Function<? super E, ? extends K> group) {
+        final Multimap<K, E> groups = HashMultimap.create();
+        for (int i = 0; i < length; i++) {
+            final E value = at(i);
+            groups.put(group.apply(value), value);
+        }
+        return groups;
     }
 
     /**

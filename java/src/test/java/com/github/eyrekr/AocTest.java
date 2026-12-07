@@ -14,9 +14,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class AocTest {
 
-    final String year;
-    final String day;
-    final String input;
+    public final String year;
+    public final String day;
+    public final String input;
 
     private Constructor constructor = Constructor.Undefined;
     private final Star star1 = new Star();
