@@ -13,9 +13,10 @@ class GaussJordanEliminationTest {
                 {-3, -1, 2, -11},
                 {2, 1, -1, 8},
                 {-2, 1, 2, -3}};
-        final var b = gem(a);
-        M.print(b, 3);
-        assertThat(b).isEqualTo(M.toRational(new long[][]{
+        final var b = new long[] {-11, 8, -3};
+        final var x = gem(a,b);
+        M.print(x, 3);
+        assertThat(x).isEqualTo(M.toRational(new long[][]{
                 {1, 0, 0, 2},
                 {0, 1, 0, 3},
                 {0, 0, 1, -1}}));

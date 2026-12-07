@@ -251,6 +251,11 @@ public final class M {
         return t;
     }
 
+    @ReturnsNewInstance
+    public static Q[][] invert(final long[][] a) {
+        return new GaussJordanElimination(M.toRational(a), 0).solve();
+    }
+
     public static boolean equals(final Q[][] a, final Q[][] b) {
         final int m = a.length, n = a[0].length;
         if (b.length != m || b[0].length != n) return false;

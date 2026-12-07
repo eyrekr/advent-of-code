@@ -16,12 +16,18 @@ package com.github.eyrekr.math;
 final class GaussJordanElimination {
 
     private final Q[][] a;
-    private final int m, n;
+    private final int m, n, l;
 
-    GaussJordanElimination(final Q[][] a) {
+    GaussJordanElimination(final Q[][] a, final int l) {
         this.a = a;
         this.m = a.length;
         this.n = a[0].length;
+        this.l = l;
+    }
+
+    Q[] solve(final long[] b) {
+        final Q[][] q = new GaussJordanElimination(M.appendColumn(a, b), 1);
+        return M.column(q, n - 1);
     }
 
     Q[][] solve() {
@@ -29,7 +35,7 @@ final class GaussJordanElimination {
         int row = 0;
 
         // Gauss -> row echelon form
-        for (int c = 0; c < n && row < m; c++) {
+        for (int c = 0; c < n - l && row < m; c++) {
             final int p = findPivotInColumn(row, c);
             if (p < 0) continue;
             swapRows(row, p).normalizeRow(row, c).eliminateDown(row, c);

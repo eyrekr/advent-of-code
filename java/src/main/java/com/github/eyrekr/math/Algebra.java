@@ -80,8 +80,8 @@ public final class Algebra {
         return divisors.addLast(n);
     }
 
-    public static Q[][] gem(final long[][] a, final long[] b) {
-        return new GaussJordanElimination(M.toRational(M.appendColumn(a, b))).solve();
+    public static Q[] gem(final long[][] a, final long[] b) {
+        return new GaussJordanElimination(a).solve(b);
     }
     //endregion
 }
