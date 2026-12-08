@@ -1,7 +1,6 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.AocTest;
-import org.junit.jupiter.api.Test;
 
 public class D07Test extends AocTest {
 
@@ -18,12 +17,8 @@ public class D07Test extends AocTest {
                         F is at 9960,13817
                         D is between E and B
                         """,
-                0L, 0L);
-        star2("X is at 0,0", 0L, 0L);
-    }
-
-    @Test
-    void test() {
-        new D07(input).star2();
+                "10185,13797",
+                "15286,14726");
+        star2("X is at 0,0", "0,0", "11719,14667");
     }
 }

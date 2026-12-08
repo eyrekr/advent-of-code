@@ -44,26 +44,38 @@ public class AocTest {
     }
 
     protected AocTest star1(final String sample, final long sampleAnswer, final long answer) {
-        star1.sample = sample;
-        star1.sampleAnswer = sampleAnswer;
-        star1.answer = answer;
-        return this;
+        return star1(sample, String.valueOf(sampleAnswer), String.valueOf(answer));
     }
 
     protected AocTest star1(final long sampleAnswer, final long answer) {
+        return star1(String.valueOf(sampleAnswer), String.valueOf(answer));
+    }
+
+    protected AocTest star1(final String sample, final String sampleAnswer, final String answer) {
+        star1.sample = sample;
+        return star1(sampleAnswer, answer);
+    }
+
+    protected AocTest star1(final String sampleAnswer, final String answer) {
         star1.sampleAnswer = sampleAnswer;
         star1.answer = answer;
         return this;
     }
 
     protected AocTest star2(final String sample, final long sampleAnswer, final long answer) {
-        star2.sample = sample;
-        star2.sampleAnswer = sampleAnswer;
-        star2.answer = answer;
-        return this;
+        return star2(sample, String.valueOf(sampleAnswer), String.valueOf(answer));
     }
 
     protected AocTest star2(final long sampleAnswer, final long answer) {
+        return star2(String.valueOf(sampleAnswer), String.valueOf(answer));
+    }
+
+    protected AocTest star2(final String sample, final String sampleAnswer, final String answer) {
+        star2.sample = sample;
+        return star2(sampleAnswer, answer);
+    }
+
+    protected AocTest star2(final String sampleAnswer, final String answer) {
         star2.sampleAnswer = sampleAnswer;
         star2.answer = answer;
         return this;
@@ -72,12 +84,12 @@ public class AocTest {
     @Test
     @Order(1)
     void star1() {
-        final long sampleAnswer = StringUtils.isNotBlank(star1.sample)
-                ? constructor.aoc(star1.sample).star1()
+        final String sampleAnswer = StringUtils.isNotBlank(star1.sample)
+                ? constructor.aoc(star1.sample).part1()
                 : star1.sampleAnswer;
 
         final long t0 = System.nanoTime();
-        final long answer = constructor.aoc(input).star1();
+        final String answer = constructor.aoc(input).part1();
         report(star1, sampleAnswer, answer, System.nanoTime() - t0);
 
         assertThat(sampleAnswer).as("star 1 - sample").isEqualTo(star1.sampleAnswer);
@@ -87,23 +99,23 @@ public class AocTest {
     @Test
     @Order(2)
     void star2() {
-        final long sampleAnswer = StringUtils.isNotBlank(star2.sample)
-                ? constructor.aoc(star2.sample).star2()
+        final String sampleAnswer = StringUtils.isNotBlank(star2.sample)
+                ? constructor.aoc(star2.sample).part2()
                 : star2.sampleAnswer;
 
         final long t0 = System.nanoTime();
-        final long answer = constructor.aoc(input).star2();
+        final String answer = constructor.aoc(input).part2();
         report(star2, sampleAnswer, answer, System.nanoTime() - t0);
 
         assertThat(sampleAnswer).as("star 2 - sample").isEqualTo(star2.sampleAnswer);
         assertThat(answer).as("star 2").isEqualTo(star2.answer);
     }
 
-    private void report(final Star star, final long sampleAnswer, final long answer, final long duration) {
-        final boolean sampleAnswerCorrect = star.sampleAnswer == sampleAnswer;
-        final boolean answerCorrect = star.answer == answer;
+    private void report(final Star star, final String sampleAnswer, final String answer, final long duration) {
+        final boolean sampleAnswerCorrect = star.sampleAnswer.equals(sampleAnswer);
+        final boolean answerCorrect = star.answer.equals(answer);
         Out.print(
-                "%-3s  %s%s  %s%16d  %s%16d  @c%8s@@\n",
+                "%-3s  %s%s  %s%16s  %s%16s  @c%8s@@\n",
                 day,
                 sampleAnswerCorrect && answerCorrect ? "@Y" : "@K",
                 star == star1 ? "x " : "xx",
@@ -124,7 +136,7 @@ public class AocTest {
 
     private static class Star {
         String sample = "";
-        long sampleAnswer = -1L;
-        long answer = -1L;
+        String sampleAnswer = "-1";
+        String answer = "-1";
     }
 }

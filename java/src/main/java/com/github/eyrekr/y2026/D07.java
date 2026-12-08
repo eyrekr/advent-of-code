@@ -3,7 +3,6 @@ package com.github.eyrekr.y2026;
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.immutable.Arr;
 import com.github.eyrekr.math.Q;
-import com.github.eyrekr.output.Out;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,70 +13,72 @@ import static com.github.eyrekr.math.Algebra.gem;
 
 public class D07 extends Aoc {
 
-    final Arr<Instruction> instructions;
-    final Map<String, Integer> variables = new HashMap<>();
+    final Arr<Location> instructions;
+
 
     D07(final String input) {
-        instructions = Arr.ofLinesFromString(input).map(Instruction::fromLine);
-    }
-
-    //10185,13797
-    @Override
-    public long star1() {
-        return 0L;
+        instructions = Arr.ofLinesFromString(input).map(Location::fromLine);
     }
 
     @Override
-    public long star2() {
-        { // assign number to each name
-            instructions.flatMap(instruction -> switch (instruction) {
-                        case At location -> Arr.of(location.name);
-                        case From location -> Arr.of(location.name, location.s);
-                        case Between location -> Arr.of(location.name, location.a, location.b);
-                    })
-                    .unique()
-                    .sortedBy(String::compareTo)
-                    .each((name, i, first, last) -> variables.put(name, i));
-        }
-        { // create matrix and use Gauss-Jordan elimination to solve it
-            final int n = variables.size(), m = instructions.length;
-            final long[][] a = new long[m][n];
-            final long[] bx = new long[m], by = new long[m];
-            instructions.each((instruction, i, first, last) -> {
-                switch (instruction) {
-                    case At at -> {
-                        a[i][variables.get(at.name)] = +1;
-                        bx[i] = at.x;
-                        by[i] = at.y;
-                    }
-                    case From from -> {
-                        a[i][variables.get(from.name)] = +1;
-                        a[i][variables.get(from.s)] = -1;
-                        bx[i] = from.dx;
-                        by[i] = from.dy;
-                    }
-                    case Between between -> {
-                        a[i][variables.get(between.name)] = -2;
-                        a[i][variables.get(between.a)] = 1;
-                        a[i][variables.get(between.b)] = 1;
-                    }
+    public String part1() {
+        return find(Site.Shovel);
+    }
+
+    @Override
+    public String part2() {
+        return find(Site.BarrelOfQuantumUncertainty);
+    }
+
+    String find(final String site) {
+        final Map<String, Integer> variables = new HashMap<>();
+
+        // assign number to each site (variable)
+        instructions.flatMap(instruction -> switch (instruction) {
+                    case At location -> Arr.of(location.name);
+                    case From location -> Arr.of(location.name, location.s);
+                    case Between location -> Arr.of(location.name, location.a, location.b);
+                })
+                .unique()
+                .sortedBy(String::compareTo)
+                .each((name, i, first, last) -> variables.put(name, i));
+
+        // create matrix and use Gauss-Jordan elimination to solve it
+        final int n = variables.size(), m = instructions.length;
+        final long[][] a = new long[m][n];
+        final long[] bx = new long[m], by = new long[m];
+        instructions.each((location, i, first, last) -> {
+            switch (location) {
+                case At at -> {
+                    a[i][variables.get(at.name)] = +1;
+                    bx[i] = at.x;
+                    by[i] = at.y;
                 }
-            });
+                case From from -> {
+                    a[i][variables.get(from.name)] = +1;
+                    a[i][variables.get(from.s)] = -1;
+                    bx[i] = from.dx;
+                    by[i] = from.dy;
+                }
+                case Between between -> {
+                    a[i][variables.get(between.name)] = -2;
+                    a[i][variables.get(between.a)] = 1;
+                    a[i][variables.get(between.b)] = 1;
+                }
+            }
+        });
 
-
-            final int barrel = variables.get(Name.BarrelOfQuantumUncertainty);
-            final Q[] x = gem(a, bx), y = gem(a, by);
-            Out.print("%s,%s\n", x[barrel], y[barrel]);
-        }
-
-        return 0L;
+        // extract the output
+        final int k = variables.get(site);
+        final Q[] x = gem(a, bx), y = gem(a, by);
+        return String.format("%s,%s", x[k], y[k]);
     }
 
 
-    sealed interface Instruction permits At, From, Between {
+    sealed interface Location permits At, From, Between {
         String name();
 
-        static Instruction fromLine(final String line) {
+        static Location fromLine(final String line) {
             { // A is at 10606,13707
                 final Matcher match = Pattern.compile("([A-Z]+) is at (\\d+),(\\d+)").matcher(line);
                 if (match.matches()) return new At(
@@ -104,16 +105,16 @@ public class D07 extends Aoc {
         }
     }
 
-    record At(String name, long x, long y) implements Instruction {
+    record At(String name, long x, long y) implements Location {
     }
 
-    record From(String name, long dx, long dy, String s) implements Instruction {
+    record From(String name, long dx, long dy, String s) implements Location {
     }
 
-    record Between(String name, String a, String b) implements Instruction {
+    record Between(String name, String a, String b) implements Location {
     }
 
-    interface Name {
+    interface Site {
         String Shovel = "SHOVEL";
         String BarrelOfQuantumUncertainty = "X";
     }
