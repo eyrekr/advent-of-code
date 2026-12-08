@@ -1,6 +1,8 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
+import com.github.eyrekr.annotation.Example;
+import com.github.eyrekr.annotation.Solution;
 import com.github.eyrekr.immutable.Seq;
 
 import java.util.Arrays;
@@ -14,16 +16,27 @@ public class D04 extends Aoc {
         barcodes = Seq.ofLinesFromString(input).map(String::toCharArray);
     }
 
+    @Example(data = """
+            rgbrgbrgbr
+            ?rv
+            o??v???y
+            ??bg?v??
+            ??b?????
+            ???
+            """,
+            result = "16")
+    @Solution("7956")
     @Override
     public long star1() {
         return barcodes.map(this::shortestPattern).toLongs(pattern -> pattern.length).sum();
     }
 
+    @Example(data = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", result = "16")
+    @Solution("1768")
     @Override
     public long star2() {
         final char[] barcode = barcodes.reduce(new StringBuilder(), StringBuilder::append).toString().toCharArray();
         return shortestPattern(barcode).length;
-
     }
 
     char[] shortestPattern(final char[] barcode) {
