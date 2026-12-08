@@ -2,8 +2,6 @@ package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.immutable.Arr;
-import com.github.eyrekr.math.GaussJordanElimination;
-import com.github.eyrekr.math.M;
 import com.github.eyrekr.math.Q;
 import com.github.eyrekr.output.Out;
 
@@ -11,6 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static com.github.eyrekr.math.Algebra.gem;
 
 public class D07 extends Aoc {
 
@@ -42,19 +42,19 @@ public class D07 extends Aoc {
         { // create matrix and use Gauss-Jordan elimination to solve it
             final int n = variables.size(), m = instructions.length;
             final long[][] a = new long[m][n];
-            final long[] x = new long[m], y = new long[m];
+            final long[] bx = new long[m], by = new long[m];
             instructions.each((instruction, i, first, last) -> {
                 switch (instruction) {
                     case At at -> {
                         a[i][variables.get(at.name)] = +1;
-                        x[i] = at.x;
-                        y[i] = at.y;
+                        bx[i] = at.x;
+                        by[i] = at.y;
                     }
                     case From from -> {
                         a[i][variables.get(from.name)] = +1;
                         a[i][variables.get(from.s)] = -1;
-                        x[i] = from.dx;
-                        y[i] = from.dy;
+                        bx[i] = from.dx;
+                        by[i] = from.dy;
                     }
                     case Between between -> {
                         a[i][variables.get(between.name)] = -2;
@@ -64,25 +64,11 @@ public class D07 extends Aoc {
                 }
             });
 
-            {
-                final Q[][] solutionForX = GaussJordanElimination.solve(M.toRational(M.appendColumn(a, x)), n);
-                int barrelX = variables.get(Name.BarrelOfQuantumUncertainty);
-                int barrelY = 0;
-                while (solutionForX[barrelY][barrelX].compareTo(Q.Zero) == 0) barrelY++;
 
-                Out.print("x=%s\n", solutionForX[barrelY][n].div(solutionForX[barrelY][barrelX]));
-            }
-
-            {
-                final Q[][] solutionForY = GaussJordanElimination.solve(M.toRational(M.appendColumn(a, y)), n);
-                int barrelX = variables.get(Name.BarrelOfQuantumUncertainty);
-                int barrelY = 0;
-                while (solutionForY[barrelY][barrelX].compareTo(Q.Zero) == 0) barrelY++;
-
-                Out.print("y=%s\n", solutionForY[barrelY][n].div(solutionForY[barrelY][barrelX]));
-            }
+            final int barrel = variables.get(Name.BarrelOfQuantumUncertainty);
+            final Q[] x = gem(a, bx), y = gem(a, by);
+            Out.print("%s,%s\n", x[barrel], y[barrel]);
         }
-
 
         return 0L;
     }
