@@ -116,6 +116,12 @@ public final class Arr<E> implements Iterable<E> {
         return fromMatcher(WORDS.matcher(string));
     }
 
+    public static Arr<Character> ofCharactersFromString(final String string) {
+        final Arr<Character> array = empty();
+        for (final char ch : string.toCharArray()) array.addLast(ch);
+        return array;
+    }
+
     public static <T> Arr<T> repeat(final T value, final int n) {
         final Arr<T> arr = new Arr<>(n);
         for (int i = 0; i < n; i++) arr.addLast(value);
