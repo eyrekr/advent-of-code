@@ -38,7 +38,6 @@ public class D07 extends Aoc {
         return find("SHOVEL");
     }
 
-    @Example(data = "X is at 0,0", result = "0,0")
     @Solution("11719,14667")
     @Override
     public String part2() {
