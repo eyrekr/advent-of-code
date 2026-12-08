@@ -33,6 +33,10 @@ final class GaussJordanElimination {
         Arrays.fill(x, Q.Zero);
     }
 
+    GaussJordanElimination(final long[][] a, final long[] b) {
+        this(M.toRational(a), M.toRational(b));
+    }
+
     Q[] solve() {
         final int[] pivotColumns = new int[m];
         int row = 0;
