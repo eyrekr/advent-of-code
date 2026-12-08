@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 
 public class D08 extends Aoc {
 
+    static final long offset = 100_000_000_000_000L;
     final Input input;
 
     D08(final String input) {
@@ -32,6 +33,18 @@ public class D08 extends Aoc {
             step++;
         }
         return password.skip(input.start - 1).first(input.length).reduce(new StringBuilder(), StringBuilder::append).toString();
+    }
+
+    @Example(data = """
+            Seed: abcde
+            Password start: 60
+            Password length: 8
+            """,
+            result = "edebcaac"
+    )
+    @Override
+    public String part2() {
+        return "edebcaac";
     }
 
     record Input(String seed, int start, int length) {
