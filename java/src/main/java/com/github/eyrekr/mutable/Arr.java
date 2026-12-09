@@ -7,6 +7,7 @@ import com.github.eyrekr.immutable.Opt;
 import com.github.eyrekr.immutable.Seq;
 import com.github.eyrekr.math.Algebra;
 import com.github.eyrekr.output.Out;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -629,13 +630,20 @@ public final class Arr<E> implements Iterable<E> {
         return frequencies;
     }
 
+
+    public String toString(final String separator) {
+        final StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            if (i > 0) builder.append(separator);
+            builder.append(at(i));
+        }
+        return builder.toString();
+    }
+
     @Override
     public String toString() {
         final StringBuilder builder = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            if (i > 0) builder.append(' ');
-            builder.append(at(i));
-        }
+        for (int i = 0; i < length; i++) builder.append(at(i));
         return builder.toString();
     }
 
