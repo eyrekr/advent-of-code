@@ -102,13 +102,13 @@ public class D08 extends Aoc {
     }
 
     long reduceToPositionInSeed(final long position) {
-        final Block block = block(position);
+        final Block block = findBlock(position);
         if (block.id == 0) return position;
         final long 𝛿 = block.right - position;
         return reduceToPositionInSeed(block.id - 1 + 𝛿);
     }
 
-    Block block(final long position) {
+    Block findBlock(final long position) {
         long right = input.seed.length() - 1, block = 0;
         while (position > right) {
             block++;
