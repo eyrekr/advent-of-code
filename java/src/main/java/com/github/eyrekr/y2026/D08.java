@@ -103,9 +103,7 @@ public class D08 extends Aoc {
 
     long reduceToPositionInSeed(final long position) {
         final BlockWithRightEdge blockWithRightEdge = findBlock(position);
-        if (blockWithRightEdge.block == 0) return position;
-        final long 𝛿 = blockWithRightEdge.rightEdge - position, leftEdge = blockWithRightEdge.block - 1;
-        return reduceToPositionInSeed(leftEdge + 𝛿);
+        return blockWithRightEdge.block == 0 ? position : reduceToPositionInSeed(blockWithRightEdge.block - 1 + blockWithRightEdge.rightEdge - position);
     }
 
     BlockWithRightEdge findBlock(final long position) {
