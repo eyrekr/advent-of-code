@@ -3,9 +3,7 @@ package com.github.eyrekr.y2026;
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.annotation.Example;
 import com.github.eyrekr.annotation.Solution;
-import com.github.eyrekr.immutable.Int;
 import com.github.eyrekr.mutable.Arr;
-import com.github.eyrekr.output.Out;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -28,7 +26,7 @@ public class D08 extends Aoc {
     @Solution("gvdnvpjdntspjdgd")
     @Override
     public String part1() {
-        return Arr.range(input.start-1, input.start -1+ input.length)
+        return Arr.range(input.start - 1, input.start - 1 + input.length)
                 .map(this::positionInSeed)
                 .map(Long::intValue)
                 .map(input.seed::charAt)
@@ -42,9 +40,10 @@ public class D08 extends Aoc {
             """,
             result = "edebcaac"
     )
+    @Solution("pjndgvtsppvntspj")
     @Override
     public String part2() {
-        return Arr.range(input.start + offset, input.start + offset + input.length)
+        return Arr.range(input.start - 1 + offset, input.start - 1 + offset + input.length)
                 .map(this::positionInSeed)
                 .map(Long::intValue)
                 .map(input.seed::charAt)
@@ -52,19 +51,15 @@ public class D08 extends Aoc {
     }
 
     long positionInSeed(final long position) {
-        Out.print("position: %d\n", position);
         final Block block = block(position);
-        Out.print("block: %d  [%d,%d]\n", block.k, block.r - block.k + 1, block.r);
         if (block.k == 0) return position;
         final long delta = block.r - position, sameAsPosition = (block.k - 1) + delta;
-        Out.print("mapped: %d  ->  %d\n", position, sameAsPosition);
         return positionInSeed(sameAsPosition);
     }
 
     Block block(final long position) {
         long right = input.seed.length() - 1, block = 0;
         while (position > right) {
-            Out.print("checking block: %d  [%d,%d]\n", block, right - block + 1, right);
             block++;
             right += block;
         }
