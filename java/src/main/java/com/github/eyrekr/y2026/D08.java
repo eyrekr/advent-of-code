@@ -102,19 +102,19 @@ public class D08 extends Aoc {
     }
 
     long reduceToPositionInSeed(final long position) {
-        final Block block = findBlock(position);
-        if (block.id == 0) return position;
-        final long 𝛿 = block.right - position;
-        return reduceToPositionInSeed(block.id - 1 + 𝛿);
+        final BlockWithRightEdge blockWithRightEdge = findBlock(position);
+        if (blockWithRightEdge.block == 0) return position;
+        final long 𝛿 = blockWithRightEdge.rightEdge - position, leftEdge = blockWithRightEdge.block - 1;
+        return reduceToPositionInSeed(leftEdge + 𝛿);
     }
 
-    Block findBlock(final long position) {
-        long right = input.seed.length() - 1, block = 0;
-        while (position > right) {
+    BlockWithRightEdge findBlock(final long position) {
+        long rightEdge = input.seed.length() - 1, block = 0;
+        while (position > rightEdge) {
             block++;
-            right += block;
+            rightEdge += block;
         }
-        return new Block(block, right);
+        return new BlockWithRightEdge(block, rightEdge);
     }
 
     record Input(String seed, int start, int length) {
@@ -131,6 +131,6 @@ public class D08 extends Aoc {
         }
     }
 
-    record Block(long id, long right) {
+    record BlockWithRightEdge(long block, long rightEdge) {
     }
 }
