@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 public class D08 extends Aoc {
 
-    static final long offset = 100_000_000_000_000L;
+    static final long Offset = 100_000_000_000_000L;
     final Input input;
 
     D08(final String input) {
@@ -26,11 +26,7 @@ public class D08 extends Aoc {
     @Solution("gvdnvpjdntspjdgd")
     @Override
     public String part1() {
-        return Arr.range(input.start - 1, input.start - 1 + input.length)
-                .map(this::positionInSeed)
-                .map(Long::intValue)
-                .map(input.seed::charAt)
-                .toString();
+        return solve(0);
     }
 
     @Example(data = """
@@ -43,18 +39,22 @@ public class D08 extends Aoc {
     @Solution("pjndgvtsppvntspj")
     @Override
     public String part2() {
+        return solve(Offset);
+    }
+
+    String solve(final long offset) {
         return Arr.range(input.start - 1 + offset, input.start - 1 + offset + input.length)
-                .map(this::positionInSeed)
+                .map(this::reduceToPositionInSeed)
                 .map(Long::intValue)
                 .map(input.seed::charAt)
                 .toString();
     }
 
-    long positionInSeed(final long position) {
+    long reduceToPositionInSeed(final long position) {
         final Block block = block(position);
-        if (block.k == 0) return position;
-        final long delta = block.r - position, sameAsPosition = (block.k - 1) + delta;
-        return positionInSeed(sameAsPosition);
+        if (block.id == 0) return position;
+        final long 𝛿 = block.right - position;
+        return reduceToPositionInSeed(block.id - 1 + 𝛿);
     }
 
     Block block(final long position) {
@@ -80,6 +80,6 @@ public class D08 extends Aoc {
         }
     }
 
-    record Block(long k, long r) {
+    record Block(long id, long right) {
     }
 }
