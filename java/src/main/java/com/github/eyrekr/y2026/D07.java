@@ -13,6 +13,24 @@ import java.util.regex.Pattern;
 
 import static com.github.eyrekr.math.Algebra.gem;
 
+/**
+ * The insight is to treat the whole input as a <b>set of linear equations</b> and not as a graph.
+ * Treating it as a graph requires adding "implicit edges".
+ * For example, {@code B is +17,-161 from A} also means that {@code A is -17,+161 from B}.
+ * More edges have to be added for rules of type {@code D is between E and B}.
+ * The amount of edges quickly becomes overwhelming for any search.
+ * <p>
+ * Treating the problem as set of linear equations gives us these relationships for free.
+ * Rewriting {@code B is +17,-161 from A} to equation {@code B - A = (17,-161)} expresses both edges.
+ * <p>
+ * The solution is to rewrite all locations to equations using these rules:
+ * <ol>
+ *     <li>{@code A is at 10606,13707} -> {@code A = (10606,13707)}</li>
+ *     <li>{@code B is +17,-161 from A} -> {@code A - B = (17,-161)}</li>
+ *     <li>{@code D is between E and B} -> {@code E + B - 2D = (0,0)}</li>
+ * </ol>
+ * Solving the sparse matrix with Gauss-Jordan elimination method is fast.
+ */
 public class D07 extends Aoc {
 
     final Arr<Location> locations;
@@ -94,7 +112,7 @@ public class D07 extends Aoc {
 
         static Location fromLine(final String line) {
             { // A is at 10606,13707
-                final Matcher match = Pattern.compile("([A-Z]+) is at (\\d+),(\\d+)").matcher(line);
+                final Matcher match = Pattern.compile("([A-Z]+) is at ([+-]?\\d+),([+-]?\\d+)").matcher(line);
                 if (match.matches()) return new At(
                         match.group(1),
                         Long.parseLong(match.group(2)),
