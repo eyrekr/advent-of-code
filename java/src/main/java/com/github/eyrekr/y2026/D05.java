@@ -10,6 +10,10 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * The solution is straightforward simulation of the button behaviour.
+ * For the part 2, memoize digits to avoid duplicate work.
+ */
 public class D05 extends Aoc {
 
     final Arr<Button> buttons;
