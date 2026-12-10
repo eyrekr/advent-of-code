@@ -43,14 +43,14 @@ import java.util.regex.Pattern;
  * where {@code n} is the length of the seed.
  * An inverse function gives block {@code k} for position {@code p}. {@code k} is the smallest possible {@code k} such that {@code p} <= {@code r}.
  * Expand {@code p} <= {@code r} = {@code (n - 1) + k*(k + 1)/2},
- * reorder to {@code 0} <= {@code k^2 +k -2*(p - (n - 1))} = {@code k^2 + k + 2*(n - p - 1))},
+ * reorder to {@code 0} <= {@code k^2 +k -2*(p - (n - 1))} = {@code k^2 + k + 2*(n - p - 1)},
  * solve for {@code D} = {@code 1 - 8*(n - p - 1)}, {@code k'} = {@code (- 1 + sqrt(D)) / 2}.
- * {@code k'} is the positive point where the parabola touches x-axis, it is a real number.
+ * {@code k'} is the positive point where the parabola crosses x-axis, it is a real number.
  * Compensating for that means {@code k} = {@code ⌊k'⌋} or {@code ⌊k' + 1⌋}.
  * <p>
  * For example, when seed length is {@code 5} and position {@code 59}
- * then {@code D} = {@code 441} -> {@code k'} = {@code (√441 - 1) / 2} = {@code 10}which is correct.
- * For position {@code 60} the block {@code k'} is {@code 10.09..}, but the correct block is {@code 11}.
+ * then {@code D} = {@code 441} -> {@code k'} = {@code (√441 - 1) / 2} = {@code 10} which is correct.
+ * For position {@code 60} the root {@code k'} is {@code 10.09..}, but the correct block is {@code 11}.
  * <p>
  * Knowing how to get the block for a position, what letter is at position {@code 28}?
  * Position {@code 28} falls into the block {@code 7}.
@@ -61,8 +61,8 @@ import java.util.regex.Pattern;
  * Position {@code 10} lands in block {@code 3} and position {@code 10} has the same letter as position {@code 2}.
  * Position {@code 2} is in block {@code 0}, the {@code seed}, the letter is {@code c}.
  * The answer is: positions {@code 28 10 2} have the same letter: {@code c}.
- * <p/>
- * Caveat: positions in the example start counting from {@code 1} and not {@code 0}.
+ * <p>
+ * Caveat: positions in the example input start counting from {@code 1} and not {@code 0}.
  */
 public class D08 extends Aoc {
 
