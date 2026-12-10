@@ -5,6 +5,7 @@ import com.github.eyrekr.annotation.Example;
 import com.github.eyrekr.annotation.Solution;
 import com.github.eyrekr.mutable.Arr;
 
+import java.math.BigInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,17 +38,21 @@ import java.util.regex.Pattern;
  *     <li>the block {@code k} has the same letter as {@code 2(k-1)}..{@code (k-1)}, use the boundaries from step 1 to find the position in the block</li>
  *     <li>repeat the steps for the new position</li>
  * </ol>
- * Step 1 is the most difficult one, I was not able to figure out any clever function that would give me the block number directly.
- * The approach I picked was to iterate over each block one by one and incrementing the left and right boundaries as I go,
- * hoping that the size of the block grows fast enough to reach the block that contains the position {@code i} "reasonably fast".
- * For the offset of {@code 10^15} we need cca square root of {@code 10^15} iterations to find the block, which is {@code 10^7}.
- * Fortunately, on my M1 Pro MacBook that finishes "reasonably fast".
+ * The block {@code k} for position {@code p} is derived like this:
+ * right edge {@code r} of block {@code k} is {@code r} = {@code (n - 1) + SUM i, i=1..k} = {@code (n - 1) + k*(k + 1)/2}
+ * where {@code n} is the length of the seed.
+ * An inverse function gives block {@code k} for position {@code p}. {@code k} is the smallest possible {@code k} such that {@code p} <= {@code r}.
+ * Expand {@code p} <= {@code r} = {@code (n - 1) + k*(k + 1)/2},
+ * reorder to {@code 0} <= {@code k^2 +k -2*(p - (n - 1))} = {@code k^2 + k + 2*(n - p - 1))},
+ * solve for {@code D} = {@code 1 - 8*(n - p - 1)}, {@code k'} = {@code (- 1 + sqrt(D)) / 2}.
+ * {@code k'} is the positive point where the parabola touches x-axis, it is a real number.
+ * Compensating for that means {@code k} = {@code ⌊k'⌋} or {@code ⌊k' + 1⌋}.
  * <p>
- * The blocks grow with the {@code sum} of {@code i} from {@code 0} to {@code k}, giving {@code k*(k+1)/2 + n - 1} boundary,
- * with {@code n} being the length of the seed.
- * The inverse function to that works with {@code sqrt}.
+ * For example, when seed length is {@code 5} and position {@code 59}
+ * then {@code D} = {@code 441} -> {@code k'} = {@code (√441 - 1) / 2} = {@code 10}which is correct.
+ * For position {@code 60} the block {@code k'} is {@code 10.09..}, but the correct block is {@code 11}.
  * <p>
- * For example, what letter is at position {@code 28}?
+ * Knowing how to get the block for a position, what letter is at position {@code 28}?
  * Position {@code 28} falls into the block {@code 7}.
  * Block {@code 7} starts with position {@code 26} and has length {@code 7} so it ends with {@code 32}.
  * That does not seem right, but the positions are inclusive, the actual sequence is {@code 26 27 28 29 30 31 32}.
@@ -102,17 +107,16 @@ public class D08 extends Aoc {
     }
 
     long reduceToPositionInSeed(final long position) {
-        final BlockWithRightEdge blockWithRightEdge = findBlock(position);
-        return blockWithRightEdge.block == 0 ? position : reduceToPositionInSeed(blockWithRightEdge.block - 1 + blockWithRightEdge.rightEdge - position);
+        final long k = findBlock(position);
+        return k == 0 ? position : reduceToPositionInSeed(k - 1 + input.rightEdgeOfBlock(k) - position);
     }
 
-    BlockWithRightEdge findBlock(final long position) {
-        long rightEdge = input.seed.length() - 1, block = 0;
-        while (position > rightEdge) {
-            block++;
-            rightEdge += block;
-        }
-        return new BlockWithRightEdge(block, rightEdge);
+    long findBlock(final long position) {
+        final long n = input.seed.length();
+        if (position < n) return 0;
+        final long d = 1 - 8 * (n - 1 - position);
+        final long k = (BigInteger.valueOf(d).sqrt().longValue() - 1) / 2;
+        return position <= input.rightEdgeOfBlock(k) ? k : k + 1;
     }
 
     record Input(String seed, int start, int length) {
@@ -127,8 +131,9 @@ public class D08 extends Aoc {
             if (match.matches()) return new Input(match.group(1), Integer.parseInt(match.group(2)), Integer.parseInt(match.group(3)));
             throw new IllegalStateException(input);
         }
-    }
 
-    record BlockWithRightEdge(long block, long rightEdge) {
+        long rightEdgeOfBlock(final long k) {
+            return k * (k + 1) / 2 + seed.length() - 1;
+        }
     }
 }
