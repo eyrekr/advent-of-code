@@ -117,7 +117,7 @@ public class D09 extends Aoc {
                     .closeIfEnforced(Down, Left)
                     .closeIfEnforced(Left, Up)
                     .onChange(tile -> {
-                        for (final Neighbour n : tile.n) if (n != null && !n.closed) unfinished.addLast(n.it);
+                        for (final Side side : tile.side) if (side != null && !side.closed) unfinished.addLast(side.it);
                     });
         });
     }
@@ -132,12 +132,12 @@ public class D09 extends Aoc {
         return factor * Microseconds[(int) it.value()];
     }
 
-    static class Neighbour {
+    static final class Side {
         final boolean closed;
         final boolean connected;
         final It it;
 
-        Neighbour(final It it, final int direction) {
+        Side(final It it, final int direction) {
             this.it = switch (direction) {
                 case Up -> it.clone().go(Direction.Up);
                 case Down -> it.clone().go(Direction.Down);
@@ -152,21 +152,21 @@ public class D09 extends Aoc {
 
     static final class Tile {
         final It it;
-        final Neighbour[] n;
+        final Side[] side;
         final long initialValue;
 
         Tile(final It it) {
             this.it = it;
             this.initialValue = it.value();
-            this.n = new Neighbour[]{null, new Neighbour(it, Up), new Neighbour(it, Down), null, new Neighbour(it, Right), null, null, null, new Neighbour(it, Left)};
+            this.side = new Side[]{null, new Side(it, Up), new Side(it, Down), null, new Side(it, Right), null, null, null, new Side(it, Left)};
         }
 
         Tile removeIfNotConnected(final int d) {
-            return !n[d].connected ? set(it.value() & ~d) : this;
+            return !side[d].connected ? set(it.value() & ~d) : this;
         }
 
         Tile closeIfEnforced(final int a, final int b) {
-            return n[a].connected && n[a].closed && n[b].connected && n[b].closed ? set(a | b) : this;
+            return side[a].connected && side[a].closed && side[b].connected && side[b].closed ? set(a | b) : this;
         }
 
         Tile set(final long value) {
