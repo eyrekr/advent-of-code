@@ -3,12 +3,12 @@ package com.github.eyrekr.y2026;
 import com.github.eyrekr.Aoc;
 import com.github.eyrekr.annotation.Example;
 import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.mutable.Arr;
 import com.github.eyrekr.mutable.EGrid;
 import com.github.eyrekr.mutable.EGrid.It;
 import com.github.eyrekr.mutable.State;
 import com.github.eyrekr.raster.Direction;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 public class D09 extends Aoc {
@@ -24,7 +24,7 @@ public class D09 extends Aoc {
     D09(final String input) {
         grid = EGrid.fromString(input);
         grid.all().each(it -> {
-            final byte d = switch (it.ch()) {
+            final int d = switch (it.ch()) {
                 case '.' -> Up | Down | Left | Right;
                 case '|' -> Up | Down;
                 case '-' -> Left | Right;
@@ -102,24 +102,24 @@ public class D09 extends Aoc {
     }
 
     void repair() {
-        final AtomicInteger changes = new AtomicInteger(1);
-        while (changes.get() != 0) {
-            changes.set(0);
-            grid.where(State.Open).each(it -> {
-                new Tile(it)
-                        .removeIfNotConnected(Up)
-                        .removeIfNotConnected(Down)
-                        .removeIfNotConnected(Right)
-                        .removeIfNotConnected(Left)
-                        .closeIfEnforced(Up, Down)
-                        .closeIfEnforced(Left, Right)
-                        .closeIfEnforced(Up, Right)
-                        .closeIfEnforced(Right, Down)
-                        .closeIfEnforced(Down, Left)
-                        .closeIfEnforced(Left, Up)
-                        .onChange(tile -> changes.incrementAndGet());
-            });
-        }
+        final Arr<It> unfinished = grid.where(State.Open).collect();
+        unfinished.whileNotEmpty(it -> {
+            if (it.is(State.Closed)) return;
+            new Tile(it)
+                    .removeIfNotConnected(Up)
+                    .removeIfNotConnected(Down)
+                    .removeIfNotConnected(Right)
+                    .removeIfNotConnected(Left)
+                    .closeIfEnforced(Up, Down)
+                    .closeIfEnforced(Left, Right)
+                    .closeIfEnforced(Up, Right)
+                    .closeIfEnforced(Right, Down)
+                    .closeIfEnforced(Down, Left)
+                    .closeIfEnforced(Left, Up)
+                    .onChange(tile -> {
+                        for (final Neighbour n : tile.n) if (n != null && !n.closed) unfinished.addLast(n.it);
+                    });
+        });
     }
 
     String format(final It it) {
