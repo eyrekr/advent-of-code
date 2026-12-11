@@ -78,23 +78,30 @@ public class D09 extends Aoc {
                     if (right.lacks(Left)) center.remove(Right);
                 }
                 { // force
-                    if (up.closed && up.has(Down) && down.closed && down.has(Up) && center.has(Up | Down)) center.set(Up | Down);
-                    if (left.closed && left.has(Right) && right.closed && right.has(Left) && center.has(Left | Right)) center.set(Left | Right);
+                    center.force(Up | Down, up.closed && up.has(Down) && down.closed && down.has(Up));
+                    center.force(Left | Right, left.closed && left.has(Right) && right.closed && right.has(Left));
 
-                    if (up.closed && up.has(Down) && right.closed && right.has(Left) && center.has(Up | Right)) center.set(Up | Right);
-                    if (right.closed && right.has(Left) && down.closed && down.has(Up) && center.has(Right | Down)) center.set(Right | Down);
-                    if (down.closed && down.has(Up) && left.closed && left.has(Right) && center.has(Down | Left)) center.set(Down | Left);
-                    if (left.closed && left.has(Right) && up.closed && up.has(Down) && center.has(Left | Up)) center.set(Left | Up);
+                    center.force(Up | Right, up.closed && up.has(Down) && right.closed && right.has(Left));
+                    center.force(Right | Down, right.closed && right.has(Left) && down.closed && down.has(Up));
+                    center.force(Down | Left, down.closed && down.has(Up) && left.closed && left.has(Right));
+                    center.force(Left | Up, left.closed && left.has(Right) && up.closed && up.has(Down) && center.has(Left | Up));
                 }
                 if (center.v != it.value()) changes.incrementAndGet();
                 it.setSymbol(Symbols[center.v]).setValue(center.v).setState(States[center.v]);
             });
         }
-        grid.print(it -> {
-            final byte d = (byte) it.value();
-            return (States[d] == State.Closed) ? String.valueOf(Symbols[d]) : "⋅";
-        });
-        return "";
+        grid.print(this::format);
+        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it)).toString();
+    }
+
+    String format(final It it) {
+        final int d = (int) it.value();
+        return (States[d] == State.Closed) ? String.valueOf(Symbols[d]) : "⋅";
+    }
+
+    long score(final It it) {
+        final long factor = 1L + it.x + 1000L * it.y;
+        return factor * Microseconds[(int) it.value()];
     }
 
     static class Cell {
@@ -126,16 +133,18 @@ public class D09 extends Aoc {
             return (d & v) != d;
         }
 
-        Cell remove(final int d) {
+        void remove(final int d) {
             v &= ~d;
             closed = States[v] != State.Open;
-            return this;
         }
 
-        Cell set(final int d) {
+        void set(final int d) {
             v = d;
             closed = States[v] != State.Open;
-            return this;
+        }
+
+        void force(final int d, boolean condition) {
+            if (condition && has(d)) set(d);
         }
     }
 }
