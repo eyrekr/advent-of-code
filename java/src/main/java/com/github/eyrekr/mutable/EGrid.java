@@ -81,6 +81,10 @@ public class EGrid {
         return new It(0, 0, Direction.None);
     }
 
+    public It it(final int id) {
+        return new It(id % m, id / m, Direction.None);
+    }
+
     public It it(final int x, final int y) {
         return new It(x, y, Direction.None);
     }

@@ -150,7 +150,7 @@ public class D09 extends Aoc {
         }
     }
 
-    static class Tile {
+    static final class Tile {
         final It it;
         final Neighbour[] n;
         final long initialValue;
