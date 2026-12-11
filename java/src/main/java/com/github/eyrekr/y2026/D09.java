@@ -9,6 +9,7 @@ import com.github.eyrekr.mutable.State;
 import com.github.eyrekr.raster.Direction;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 public class D09 extends Aoc {
 
@@ -105,7 +106,6 @@ public class D09 extends Aoc {
         while (changes.get() != 0) {
             changes.set(0);
             grid.where(State.Open).each(it -> {
-                final long value = it.value();
                 new Tile(it)
                         .removeIfNotConnected(Up)
                         .removeIfNotConnected(Down)
@@ -116,8 +116,8 @@ public class D09 extends Aoc {
                         .closeIfEnforced(Up, Right)
                         .closeIfEnforced(Right, Down)
                         .closeIfEnforced(Down, Left)
-                        .closeIfEnforced(Left, Up);
-                if (value != it.value()) changes.incrementAndGet();
+                        .closeIfEnforced(Left, Up)
+                        .onChange(tile -> changes.incrementAndGet());
             });
         }
     }
@@ -153,27 +153,29 @@ public class D09 extends Aoc {
     static class Tile {
         final It it;
         final Neighbour[] n;
-        int v;
+        final long initialValue;
 
         Tile(final It it) {
             this.it = it;
-            this.v = (int) it.value();
+            this.initialValue = it.value();
             this.n = new Neighbour[]{null, new Neighbour(it, Up), new Neighbour(it, Down), null, new Neighbour(it, Right), null, null, null, new Neighbour(it, Left)};
         }
 
         Tile removeIfNotConnected(final int d) {
-            return !n[d].connected ? set(v & ~d) : this;
+            return !n[d].connected ? set(it.value() & ~d) : this;
         }
 
         Tile closeIfEnforced(final int a, final int b) {
             return n[a].connected && n[a].closed && n[b].connected && n[b].closed ? set(a | b) : this;
         }
 
-        Tile set(final int value) {
-            if (v != value) {
-                v = value;
-                it.setSymbol(Symbols[v]).setValue(v).setState(States[v]);
-            }
+        Tile set(final long value) {
+            it.setSymbol(Symbols[(int) value]).setValue(value).setState(States[(int) value]);
+            return this;
+        }
+
+        Tile onChange(final Consumer<Tile> consumer) {
+            if (initialValue != it.value()) consumer.accept(this);
             return this;
         }
     }
