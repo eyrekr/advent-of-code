@@ -63,7 +63,7 @@ public class D09 extends Aoc {
             ..........
             """,
             result = "1853455")
-    @Solution("X")
+    @Solution("8036620203")
     @Override
     public String part1() {
         final AtomicInteger changes = new AtomicInteger(1);
@@ -100,7 +100,7 @@ public class D09 extends Aoc {
     }
 
     long score(final It it) {
-        final long factor = 1L + it.x + 1000L * it.y;
+        final long factor = 1L + it.y + 1000L * it.x;
         return factor * Microseconds[(int) it.value()];
     }
 
