@@ -13,9 +13,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class D09 extends Aoc {
 
     static final int Up = 1, Down = 2, Right = 4, Left = 8;
+    static final int[] Opposite = new int[]{0, Down, Up, 0, Left, 0, 0, 0, Right};
     static final char[] Symbols = new char[]{'×', '╵', '╷', '│', '╶', '└', '┌', '├', '╴', '┘', '┐', '┤', '─', '┴', '┬', '┼'};
     static final State[] States = new State[]{State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Open, State.Open, State.Open};
     static final long[] Microseconds = new long[]{0, 0, 0, 2, 0, 11, 5, 0, 0, 13, 7, 0, 3, 0, 0, 0};
+
     final EGrid grid;
 
     D09(final String input) {
@@ -103,24 +105,19 @@ public class D09 extends Aoc {
         while (changes.get() != 0) {
             changes.set(0);
             grid.where(State.Open).each(it -> {
-                final Cell center = Cell.from(it), up = Cell.from(it, Up), down = Cell.from(it, Down), left = Cell.from(it, Left), right = Cell.from(it, Right);
-                { // kill
-                    if (up.lacks(Down)) center.remove(Up);
-                    if (down.lacks(Up)) center.remove(Down);
-                    if (left.lacks(Right)) center.remove(Left);
-                    if (right.lacks(Left)) center.remove(Right);
-                }
-                { // force
-                    center.force(Up | Down, up.closed && up.has(Down) && down.closed && down.has(Up));
-                    center.force(Left | Right, left.closed && left.has(Right) && right.closed && right.has(Left));
-
-                    center.force(Up | Right, up.closed && up.has(Down) && right.closed && right.has(Left));
-                    center.force(Right | Down, right.closed && right.has(Left) && down.closed && down.has(Up));
-                    center.force(Down | Left, down.closed && down.has(Up) && left.closed && left.has(Right));
-                    center.force(Left | Up, left.closed && left.has(Right) && up.closed && up.has(Down) && center.has(Left | Up));
-                }
-                if (center.v != it.value()) changes.incrementAndGet();
-                it.setSymbol(Symbols[center.v]).setValue(center.v).setState(States[center.v]);
+                final long value = it.value();
+                new Tile(it)
+                        .removeIfNotConnected(Up)
+                        .removeIfNotConnected(Down)
+                        .removeIfNotConnected(Right)
+                        .removeIfNotConnected(Left)
+                        .closeIfEnforced(Up, Down)
+                        .closeIfEnforced(Left, Right)
+                        .closeIfEnforced(Up, Right)
+                        .closeIfEnforced(Right, Down)
+                        .closeIfEnforced(Down, Left)
+                        .closeIfEnforced(Left, Up);
+                if (value != it.value()) changes.incrementAndGet();
             });
         }
     }
@@ -135,47 +132,49 @@ public class D09 extends Aoc {
         return factor * Microseconds[(int) it.value()];
     }
 
-    static class Cell {
-        int v;
-        boolean closed;
+    static class Neighbour {
+        final boolean closed;
+        final boolean connected;
+        final It it;
 
-        static Cell from(final It it) {
-            final Cell cell = new Cell();
-            cell.v = (byte) it.value();
-            cell.closed = it.state() != State.Open;
-            return cell;
-        }
-
-        static Cell from(final It it, final int direction) {
-            return switch (direction) {
-                case Up -> from(it.clone().go(Direction.Up));
-                case Down -> from(it.clone().go(Direction.Down));
-                case Left -> from(it.clone().go(Direction.Left));
-                case Right -> from(it.clone().go(Direction.Right));
+        Neighbour(final It it, final int direction) {
+            this.it = switch (direction) {
+                case Up -> it.clone().go(Direction.Up);
+                case Down -> it.clone().go(Direction.Down);
+                case Left -> it.clone().go(Direction.Left);
+                case Right -> it.clone().go(Direction.Right);
                 default -> throw new IllegalArgumentException("Unsupported direction: " + direction);
             };
+            this.closed = this.it.isNot(State.Open);
+            this.connected = (it.value() & direction) > 0 && (this.it.value() & Opposite[direction]) > 0;
+        }
+    }
+
+    static class Tile {
+        final It it;
+        final Neighbour[] n;
+        int v;
+
+        Tile(final It it) {
+            this.it = it;
+            this.v = (int) it.value();
+            this.n = new Neighbour[]{null, new Neighbour(it, Up), new Neighbour(it, Down), null, new Neighbour(it, Right), null, null, null, new Neighbour(it, Left)};
         }
 
-        boolean has(final int d) {
-            return (d & v) == d;
+        Tile removeIfNotConnected(final int d) {
+            return !n[d].connected ? set(v & ~d) : this;
         }
 
-        boolean lacks(final int d) {
-            return (d & v) != d;
+        Tile closeIfEnforced(final int a, final int b) {
+            return n[a].connected && n[a].closed && n[b].connected && n[b].closed ? set(a | b) : this;
         }
 
-        void remove(final int d) {
-            v &= ~d;
-            closed = States[v] != State.Open;
-        }
-
-        void set(final int d) {
-            v = d;
-            closed = States[v] != State.Open;
-        }
-
-        void force(final int d, boolean condition) {
-            if (condition && has(d)) set(d);
+        Tile set(final int value) {
+            if (v != value) {
+                v = value;
+                it.setSymbol(Symbols[v]).setValue(v).setState(States[v]);
+            }
+            return this;
         }
     }
 }
