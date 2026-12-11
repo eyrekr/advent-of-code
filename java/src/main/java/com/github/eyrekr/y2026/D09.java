@@ -66,6 +66,39 @@ public class D09 extends Aoc {
     @Solution("8036620203")
     @Override
     public String part1() {
+        repair();
+        grid.print(this::format);
+        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it)).toString();
+    }
+
+    @Example(data = """
+            F-7#F7
+            L.....
+            F..JF.
+            L..7..
+            F.....
+            L-J#LJ
+            """,
+            result = "662985")
+    @Example(data = """
+            ..........
+            .|.F..|...
+            ..|....-..
+            ...L.F-..J
+            L...#...-.
+            .....-...|
+            ..7#L..|..
+            |.........
+            ..||..-.-.
+            ..........
+            """,
+            result = "2663193")
+    @Override
+    public String part2() {
+        return super.part2();
+    }
+
+    void repair() {
         final AtomicInteger changes = new AtomicInteger(1);
         while (changes.get() != 0) {
             changes.set(0);
@@ -90,8 +123,6 @@ public class D09 extends Aoc {
                 it.setSymbol(Symbols[center.v]).setValue(center.v).setState(States[center.v]);
             });
         }
-        grid.print(this::format);
-        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it)).toString();
     }
 
     String format(final It it) {
