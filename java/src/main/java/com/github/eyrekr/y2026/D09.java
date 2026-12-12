@@ -23,10 +23,7 @@ public class D09 implements AdventOfCode {
     @Puzzle(name = "part 1 - complex", data = Example.Complex, expected = "1853455")
     @Puzzle(expected = "8036620203")
     public long part1(final String input) {
-        final EGrid grid = prepare(input);
-        repair(grid);
-        grid.print(this::format);
-        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
+        return Solution.from(input).repair().print().score();
     }
 
     @Puzzle(name = "part 2 - initial", data = Example.Initial, expected = "662985")
@@ -35,55 +32,68 @@ public class D09 implements AdventOfCode {
         return 0;
     }
 
-    EGrid prepare(final String input) {
-        final EGrid grid = EGrid.fromString(input);
-        grid.all().each(it -> {
-            final int d = switch (it.ch()) {
-                case '.' -> Up | Down | Left | Right;
-                case '|' -> Up | Down;
-                case '-' -> Left | Right;
-                case 'F' -> Down | Right;
-                case '7' -> Down | Left;
-                case 'L' -> Up | Right;
-                case 'J' -> Up | Left;
-                default -> 0;
-            };
-            it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
-        });
-        return grid;
+    record Solution(EGrid grid, int[][] color) {
+
+        static Solution from(final String input) {
+            final EGrid grid = EGrid.fromString(input);
+            grid.all().each(it -> {
+                final int d = switch (it.ch()) {
+                    case '.' -> Up | Down | Left | Right;
+                    case '|' -> Up | Down;
+                    case '-' -> Left | Right;
+                    case 'F' -> Down | Right;
+                    case '7' -> Down | Left;
+                    case 'L' -> Up | Right;
+                    case 'J' -> Up | Left;
+                    default -> 0;
+                };
+                it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
+            });
+            return new Solution(grid, new int[grid.m][grid.n]);
+        }
+
+        Solution repair() {
+            final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
+            unfinished.whileNotEmpty(it -> {
+                if (it.is(State.Closed)) return;
+                new Tile(it)
+                        .removeLinkIfNotConnected(Up)
+                        .removeLinkIfNotConnected(Down)
+                        .removeLinkIfNotConnected(Right)
+                        .removeLinkIfNotConnected(Left)
+                        .forceLinkIfEnclosed(Up, Down)
+                        .forceLinkIfEnclosed(Left, Right)
+                        .forceLinkIfEnclosed(Up, Right)
+                        .forceLinkIfEnclosed(Right, Down)
+                        .forceLinkIfEnclosed(Down, Left)
+                        .forceLinkIfEnclosed(Left, Up)
+                        .onChange(tile -> {
+                            for (final Side side : tile.side) if (side != null && !side.closed) unfinished.addLast(side.it);
+                        });
+            });
+            return this;
+        }
+
+        Solution print() {
+            grid.print(Solution::format);
+            return this;
+        }
+
+        long score() {
+            return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
+        }
+
+        static String format(final It it) {
+            final int d = (int) it.value();
+            return (States[d] == State.Closed) ? String.valueOf(Symbols[d]) : "⋅";
+        }
+
+        static long score(final It it) {
+            final long factor = 1L + it.y + 1000L * it.x;
+            return factor * Microseconds[(int) it.value()];
+        }
     }
 
-
-    void repair(final EGrid grid) {
-        final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
-        unfinished.whileNotEmpty(it -> {
-            if (it.is(State.Closed)) return;
-            new Tile(it)
-                    .removeLinkIfNotConnected(Up)
-                    .removeLinkIfNotConnected(Down)
-                    .removeLinkIfNotConnected(Right)
-                    .removeLinkIfNotConnected(Left)
-                    .forceLinkIfEnclosed(Up, Down)
-                    .forceLinkIfEnclosed(Left, Right)
-                    .forceLinkIfEnclosed(Up, Right)
-                    .forceLinkIfEnclosed(Right, Down)
-                    .forceLinkIfEnclosed(Down, Left)
-                    .forceLinkIfEnclosed(Left, Up)
-                    .onChange(tile -> {
-                        for (final Side side : tile.side) if (side != null && !side.closed) unfinished.addLast(side.it);
-                    });
-        });
-    }
-
-    String format(final It it) {
-        final int d = (int) it.value();
-        return (States[d] == State.Closed) ? String.valueOf(Symbols[d]) : "⋅";
-    }
-
-    long score(final It it) {
-        final long factor = 1L + it.y + 1000L * it.x;
-        return factor * Microseconds[(int) it.value()];
-    }
 
     static final class Side {
         final boolean closed;
