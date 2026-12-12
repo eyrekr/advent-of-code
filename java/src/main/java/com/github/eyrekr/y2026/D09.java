@@ -1,6 +1,6 @@
 package com.github.eyrekr.y2026;
 
-import com.github.eyrekr.Aoc;
+import com.github.eyrekr.AdventOfCode;
 import com.github.eyrekr.annotation.Example;
 import com.github.eyrekr.annotation.Solution;
 import com.github.eyrekr.mutable.Arr;
@@ -11,7 +11,7 @@ import com.github.eyrekr.raster.Direction;
 
 import java.util.function.Consumer;
 
-public class D09 extends Aoc {
+public class D09 extends AdventOfCode<EGrid, Long> {
 
     static final int Up = 1, Down = 2, Right = 4, Left = 8;
     static final int[] Opposite = new int[]{0, Down, Up, 0, Left, 0, 0, 0, Right};
@@ -19,10 +19,9 @@ public class D09 extends Aoc {
     static final State[] States = new State[]{State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Open, State.Open, State.Open};
     static final long[] Microseconds = new long[]{0, 0, 0, 2, 0, 11, 5, 0, 0, 13, 7, 0, 3, 0, 0, 0};
 
-    final EGrid grid;
-
-    D09(final String input) {
-        grid = EGrid.fromString(input);
+    @Override
+    public EGrid parse(final String input) {
+        final EGrid grid = EGrid.fromString(input);
         grid.all().each(it -> {
             final int d = switch (it.ch()) {
                 case '.' -> Up | Down | Left | Right;
@@ -36,72 +35,82 @@ public class D09 extends Aoc {
             };
             it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
         });
+        return grid;
     }
 
-    @Example(data = """
-            ...#..
-            ......
-            F...F.
-            L..7..
-            ......
-            ...#..
-            """,
+    @Example(
+            name = "initial",
+            data = """
+                    ...#..
+                    ......
+                    F...F.
+                    L..7..
+                    ......
+                    ...#..
+                    """,
             result = "290521")
-    @Example(data = """
-            F-7
-            |#|
-            L-J
-            """,
+    @Example(name = "simple",
+            data = """
+                    F-7
+                    |#|
+                    L-J
+                    """,
             result = "50104")
-    @Example(data = """
-            ..........
-            .|.F..|...
-            ..|....-..
-            ...L.F-..J
-            L...#...-.
-            .....-...|
-            ..7#L..|..
-            |.........
-            ..||..-.-.
-            ..........
-            """,
+    @Example(
+            name = "complex",
+            data = """
+                    ..........
+                    .|.F..|...
+                    ..|....-..
+                    ...L.F-..J
+                    L...#...-.
+                    .....-...|
+                    ..7#L..|..
+                    |.........
+                    ..||..-.-.
+                    ..........
+                    """,
             result = "1853455")
     @Solution("8036620203")
     @Override
-    public String part1() {
-        repair();
+    public Long part1(final EGrid grid) {
+        repair(grid);
         grid.print(this::format);
-        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it)).toString();
+        return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
     }
 
-    @Example(data = """
-            F-7#F7
-            L.....
-            F..JF.
-            L..7..
-            F.....
-            L-J#LJ
-            """,
+    @Example(
+            name = "initial",
+            data = """
+                    F-7#F7
+                    L.....
+                    F..JF.
+                    L..7..
+                    F.....
+                    L-J#LJ
+                    """,
             result = "662985")
-    @Example(data = """
-            ..........
-            .|.F..|...
-            ..|....-..
-            ...L.F-..J
-            L...#...-.
-            .....-...|
-            ..7#L..|..
-            |.........
-            ..||..-.-.
-            ..........
-            """,
+    @Example(
+            name = "complex",
+            data = """
+                    ..........
+                    .|.F..|...
+                    ..|....-..
+                    ...L.F-..J
+                    L...#...-.
+                    .....-...|
+                    ..7#L..|..
+                    |.........
+                    ..||..-.-.
+                    ..........
+                    """,
             result = "2663193")
     @Override
-    public String part2() {
-        return super.part2();
+    public Long part2(final EGrid grid) {
+        return null;
     }
 
-    void repair() {
+    void repair(final EGrid grid) {
         final Arr<It> unfinished = grid.where(State.Open).collect();
         unfinished.whileNotEmpty(it -> {
             if (it.is(State.Closed)) return;
@@ -178,5 +187,9 @@ public class D09 extends Aoc {
             if (initialValue != it.value()) consumer.accept(this);
             return this;
         }
+    }
+
+    public static void main(String[] args) {
+        new D09().solveUsingAnnotations();
     }
 }
