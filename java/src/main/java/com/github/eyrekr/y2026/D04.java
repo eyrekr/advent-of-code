@@ -1,40 +1,34 @@
 package com.github.eyrekr.y2026;
 
-import com.github.eyrekr.Aoc;
+import com.github.eyrekr.AdventOfCode;
 import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Seq;
 
 import java.util.Arrays;
 
-public class D04 extends Aoc {
+public class D04 implements AdventOfCode {
 
     static final char[] PatternNotFound = new char[]{};
-    final Seq<char[]> barcodes;
 
-    D04(final String input) {
-        barcodes = Seq.ofLinesFromString(input).map(String::toCharArray);
-    }
-
-    @Puzzle(data = """
-            rgbrgbrgbr
-            ?rv
-            o??v???y
-            ??bg?v??
-            ??b?????
-            ???
-            """,
+    @Puzzle(name = "part 1 - example",
+            data = """
+                    rgbrgbrgbr
+                    ?rv
+                    o??v???y
+                    ??bg?v??
+                    ??b?????
+                    ???
+                    """,
             expected = "16")
     @Puzzle(expected = "7956")
-    @Override
-    public long star1() {
-        return barcodes.map(this::shortestPattern).toLongs(pattern -> pattern.length).sum();
+    public long star1(final String input) {
+        return Seq.ofLinesFromString(input).map(String::toCharArray).map(this::shortestPattern).toLongs(pattern -> pattern.length).sum();
     }
 
-    @Puzzle(data = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", expected = "16")
+    @Puzzle(name = "part 2 - example", data = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", expected = "16")
     @Puzzle(expected = "1768")
-    @Override
-    public long star2() {
-        final char[] barcode = barcodes.reduce(new StringBuilder(), StringBuilder::append).toString().toCharArray();
+    public long star2(final String input) {
+        final char[] barcode = Seq.ofLinesFromString(input).map(String::toCharArray).reduce(new StringBuilder(), StringBuilder::append).toString().toCharArray();
         return shortestPattern(barcode).length;
     }
 
@@ -77,4 +71,7 @@ public class D04 extends Aoc {
         char Any = '?';
     }
 
+    public static void main(String[] args) {
+        new D04().solveUsingAnnotations();
+    }
 }
