@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import static com.github.eyrekr.common.Just.firstNonBlank;
 import static java.util.Comparator.comparing;
 
-public class AdventOfCode<I> {
+public class AdventOfCode {
 
     private static final Pattern YearAndDay = Pattern.compile(".*y(\\d{4}).*D(\\d{1,2}).*");
     public final String puzzleInput;
@@ -26,10 +26,6 @@ public class AdventOfCode<I> {
         this.puzzleInput = tryToLoadMainResource(getClass());
     }
 
-    public I parse(final String raw) {
-        return null;
-    }
-
     public final void solveUsingAnnotations() {
         final Method[] methods = this.getClass().getMethods();
         Arrays.sort(methods, comparing(Method::getName));
@@ -38,20 +34,19 @@ public class AdventOfCode<I> {
                 run(method, firstNonBlank(puzzle.name(), method.getName()), firstNonBlank(puzzle.data(), puzzleInput), puzzle.expected());
     }
 
-    private void run(final Method method, final String name, final String data, final String expected) {
+    private void run(final Method method, final String description, final String input, final String expectedOutput) {
         try {
-            Out.print("%s\n", name);
+            Out.print("%s\n", description);
 
             final long t0 = System.nanoTime();
-            final I input = parse(data);
             final String actual = String.valueOf(method.invoke(this, input));
             final long duration = System.nanoTime() - t0;
 
-            if (expected.equals(actual)) Out.print("@G%s@@ in %s\n", actual, humanReadableDuration(duration));
+            if (expectedOutput.equals(actual)) Out.print("@G%s@@ in %s\n", actual, humanReadableDuration(duration));
             else Out.print(
                     "@R%s@@ (expected @C%s@@) in %s\n",
                     actual,
-                    expected,
+                    expectedOutput,
                     humanReadableDuration(duration));
         } catch (final IllegalAccessException | InvocationTargetException e) {
             ExceptionUtils.rethrow(e); // sneaky throw hack

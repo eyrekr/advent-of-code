@@ -10,32 +10,13 @@ import com.github.eyrekr.raster.Direction;
 
 import java.util.function.Consumer;
 
-public class D09 extends AdventOfCode<EGrid> {
+public class D09 extends AdventOfCode {
 
     static final int Up = 1, Down = 2, Right = 4, Left = 8;
     static final int[] Opposite = new int[]{0, Down, Up, 0, Left, 0, 0, 0, Right};
     static final char[] Symbols = new char[]{'×', '╵', '╷', '│', '╶', '└', '┌', '├', '╴', '┘', '┐', '┤', '─', '┴', '┬', '┼'};
     static final State[] States = new State[]{State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Open, State.Open, State.Open};
     static final long[] Microseconds = new long[]{0, 0, 0, 2, 0, 11, 5, 0, 0, 13, 7, 0, 3, 0, 0, 0};
-
-    @Override
-    public EGrid parse(final String input) {
-        final EGrid grid = EGrid.fromString(input);
-        grid.all().each(it -> {
-            final int d = switch (it.ch()) {
-                case '.' -> Up | Down | Left | Right;
-                case '|' -> Up | Down;
-                case '-' -> Left | Right;
-                case 'F' -> Down | Right;
-                case '7' -> Down | Left;
-                case 'L' -> Up | Right;
-                case 'J' -> Up | Left;
-                default -> 0;
-            };
-            it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
-        });
-        return grid;
-    }
 
     @Puzzle(
             name = "initial",
@@ -71,7 +52,8 @@ public class D09 extends AdventOfCode<EGrid> {
                     """,
             expected = "1853455")
     @Puzzle(expected = "8036620203")
-    public Long part1(final EGrid grid) {
+    public Long part1(final String input) {
+        final EGrid grid = prepare(input);
         repair(grid);
         grid.print(this::format);
         return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
@@ -103,9 +85,28 @@ public class D09 extends AdventOfCode<EGrid> {
                     ..........
                     """,
             expected = "2663193")
-    public Long part2(final EGrid grid) {
+    public Long part2(final String input) {
         return null;
     }
+
+    EGrid prepare(final String input) {
+        final EGrid grid = EGrid.fromString(input);
+        grid.all().each(it -> {
+            final int d = switch (it.ch()) {
+                case '.' -> Up | Down | Left | Right;
+                case '|' -> Up | Down;
+                case '-' -> Left | Right;
+                case 'F' -> Down | Right;
+                case '7' -> Down | Left;
+                case 'L' -> Up | Right;
+                case 'J' -> Up | Left;
+                default -> 0;
+            };
+            it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
+        });
+        return grid;
+    }
+
 
     void repair(final EGrid grid) {
         final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
