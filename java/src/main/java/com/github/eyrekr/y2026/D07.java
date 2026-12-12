@@ -1,6 +1,6 @@
 package com.github.eyrekr.y2026;
 
-import com.github.eyrekr.Aoc;
+import com.github.eyrekr.AdventOfCode;
 import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Arr;
 import com.github.eyrekr.math.Q;
@@ -30,38 +30,33 @@ import static com.github.eyrekr.math.Algebra.gem;
  * </ol>
  * Solving the sparse matrix with Gauss-Jordan elimination method is fast.
  */
-public class D07 extends Aoc {
+public class D07 implements AdventOfCode {
 
-    final Arr<Location> locations;
-
-    D07(final String input) {
-        locations = Arr.ofLinesFromString(input).map(Location::fromLine);
-    }
-
-    @Puzzle(data = """
-            A is at 10606,13707
-            B is +17,-161 from A
-            C is -91,+60 from D
-            E is at 10379,13888
-            G is +0,-0 from H
-            SHOVEL is between F and C
-            F is at 9960,13817
-            D is between E and B
-            """,
+    @Puzzle(name = "part 1 - example",
+            data = """
+                    A is at 10606,13707
+                    B is +17,-161 from A
+                    C is -91,+60 from D
+                    E is at 10379,13888
+                    G is +0,-0 from H
+                    SHOVEL is between F and C
+                    F is at 9960,13817
+                    D is between E and B
+                    """,
             expected = "10185,13797")
     @Puzzle(expected = "15286,14726")
-    @Override
-    public String part1() {
-        return find("SHOVEL");
+    public String part1(final String input) {
+        final Arr<Location> locations = Arr.ofLinesFromString(input).map(Location::fromLine);
+        return find(locations, "SHOVEL");
     }
 
     @Puzzle(expected = "11719,14667")
-    @Override
-    public String part2() {
-        return find("X");
+    public String part2(final String input) {
+        final Arr<Location> locations = Arr.ofLinesFromString(input).map(Location::fromLine);
+        return find(locations, "X");
     }
 
-    String find(final String site) {
+    String find(final Arr<Location> locations, final String site) {
         // assign a number to each location name (variable)
         final Map<String, Integer> v = new HashMap<>();
         locations.flatMap(Location::allInvolvedNames).unique().sortedBy(String::compareTo).each((name, i, first, last) -> v.put(name, i));
@@ -96,7 +91,6 @@ public class D07 extends Aoc {
         final int k = v.get(site);
         return String.format("%s,%s", x[k], y[k]);
     }
-
 
     sealed interface Location permits At, From, Between {
         String name();
@@ -145,4 +139,7 @@ public class D07 extends Aoc {
     record Between(String name, String a, String b) implements Location {
     }
 
+    public static void main(String[] args) {
+        new D07().solveUsingAnnotations();
+    }
 }
