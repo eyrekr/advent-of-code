@@ -23,8 +23,4 @@ public final class Just {
         Uninterruptibles.sleepUninterruptibly(millis, TimeUnit.MILLISECONDS);
     }
 
-    public static String firstNonBlank(final String... strings) {
-        for (final String s : strings) if (s != null && !s.isBlank()) return s;
-        return null;
-    }
 }

@@ -10,7 +10,7 @@ import com.github.eyrekr.raster.Direction;
 
 import java.util.function.Consumer;
 
-public class D09 extends AdventOfCode {
+public class D09 implements AdventOfCode {
 
     static final int Up = 1, Down = 2, Right = 4, Left = 8;
     static final int[] Opposite = new int[]{0, Down, Up, 0, Left, 0, 0, 0, Right};

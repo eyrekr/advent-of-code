@@ -10,23 +10,13 @@ import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.github.eyrekr.common.Just.firstNonBlank;
 import static java.util.Comparator.comparing;
+import static org.apache.commons.lang3.StringUtils.firstNonBlank;
 
-public class AdventOfCode {
+public interface AdventOfCode {
 
-    private static final Pattern YearAndDay = Pattern.compile(".*y(\\d{4}).*D(\\d{1,2}).*");
-    public final String puzzleInput;
-
-    public AdventOfCode(final String puzzleInput) {
-        this.puzzleInput = puzzleInput;
-    }
-
-    public AdventOfCode() {
-        this.puzzleInput = tryToLoadMainResource(getClass());
-    }
-
-    public final void solveUsingAnnotations() {
+    default void solveUsingAnnotations() {
+        final String puzzleInput = tryToLoadMainResource(getClass());
         final Method[] methods = this.getClass().getMethods();
         Arrays.sort(methods, comparing(Method::getName));
         for (final Method method : methods)
@@ -54,7 +44,7 @@ public class AdventOfCode {
     }
 
     private static String tryToLoadMainResource(final Class<?> tClass) {
-        final Matcher matcher = YearAndDay.matcher(tClass.getName());
+        final Matcher matcher = Pattern.compile(".*y(\\d{4}).*D(\\d{1,2}).*").matcher(tClass.getName());
         if (!matcher.find()) return null;
         final String year = matcher.group(1), day = matcher.group(2);
         try {
