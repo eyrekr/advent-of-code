@@ -7,13 +7,16 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static java.util.Comparator.comparing;
 
 public class AdventOfCode<I, R> {
 
     private static final Pattern YearAndDay = Pattern.compile(".*y(\\d{4}).*D(\\d{1,2}).*");
-    protected final String puzzleInput;
+    public final String puzzleInput;
 
     public AdventOfCode(final String puzzleInput) {
         this.puzzleInput = puzzleInput;
@@ -27,16 +30,10 @@ public class AdventOfCode<I, R> {
         return null;
     }
 
-    public R part1(final I input) {
-        return null;
-    }
-
-    public R part2(final I input) {
-        return null;
-    }
-
     public final void solveUsingAnnotations() {
-        for (final Method method : getClass().getDeclaredMethods()) {
+        final Method[] methods = this.getClass().getMethods();
+        Arrays.sort(methods, comparing(Method::getName));
+        for (final Method method : methods) {
             final Example[] examples = method.getAnnotationsByType(Example.class);
             for (final Example example : examples) run(method, "example - " + example.name(), example.data(), example.result());
 

@@ -72,7 +72,6 @@ public class D09 extends AdventOfCode<EGrid, Long> {
                     """,
             result = "1853455")
     @Solution("8036620203")
-    @Override
     public Long part1(final EGrid grid) {
         repair(grid);
         grid.print(this::format);
@@ -105,26 +104,25 @@ public class D09 extends AdventOfCode<EGrid, Long> {
                     ..........
                     """,
             result = "2663193")
-    @Override
     public Long part2(final EGrid grid) {
         return null;
     }
 
     void repair(final EGrid grid) {
-        final Arr<It> unfinished = grid.where(State.Open).collect();
+        final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
         unfinished.whileNotEmpty(it -> {
             if (it.is(State.Closed)) return;
             new Tile(it)
-                    .removeIfNotConnected(Up)
-                    .removeIfNotConnected(Down)
-                    .removeIfNotConnected(Right)
-                    .removeIfNotConnected(Left)
-                    .closeIfEnforced(Up, Down)
-                    .closeIfEnforced(Left, Right)
-                    .closeIfEnforced(Up, Right)
-                    .closeIfEnforced(Right, Down)
-                    .closeIfEnforced(Down, Left)
-                    .closeIfEnforced(Left, Up)
+                    .removeLinkIfNotConnected(Up)
+                    .removeLinkIfNotConnected(Down)
+                    .removeLinkIfNotConnected(Right)
+                    .removeLinkIfNotConnected(Left)
+                    .forceLinkIfEnclosed(Up, Down)
+                    .forceLinkIfEnclosed(Left, Right)
+                    .forceLinkIfEnclosed(Up, Right)
+                    .forceLinkIfEnclosed(Right, Down)
+                    .forceLinkIfEnclosed(Down, Left)
+                    .forceLinkIfEnclosed(Left, Up)
                     .onChange(tile -> {
                         for (final Side side : tile.side) if (side != null && !side.closed) unfinished.addLast(side.it);
                     });
@@ -170,11 +168,11 @@ public class D09 extends AdventOfCode<EGrid, Long> {
             this.side = new Side[]{null, new Side(it, Up), new Side(it, Down), null, new Side(it, Right), null, null, null, new Side(it, Left)};
         }
 
-        Tile removeIfNotConnected(final int d) {
+        Tile removeLinkIfNotConnected(final int d) {
             return !side[d].connected ? set(it.value() & ~d) : this;
         }
 
-        Tile closeIfEnforced(final int a, final int b) {
+        Tile forceLinkIfEnclosed(final int a, final int b) {
             return side[a].connected && side[a].closed && side[b].connected && side[b].closed ? set(a | b) : this;
         }
 
