@@ -2,7 +2,7 @@ package com.github.eyrekr;
 
 import com.github.eyrekr.output.Out;
 import org.apache.commons.lang3.StringUtils;
-import com.github.eyrekr.annotation.Example;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.annotation.Solution;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.MethodOrderer;
@@ -130,12 +130,12 @@ public abstract class AocTest {
             for (final String name : new String[]{"part" + part, "star" + part}) {
                 final java.lang.reflect.Method method = method(aocClass, name);
                 if (method == null) continue;
-                final Example[] examples = method.getAnnotationsByType(Example.class);
-                for (int i = 0; i < examples.length; i++) {
-                    final Example example = examples[i];
+                final Puzzle[] puzzles = method.getAnnotationsByType(Puzzle.class);
+                for (int i = 0; i < puzzles.length; i++) {
+                    final Puzzle puzzle = puzzles[i];
                     tests.add(DynamicTest.dynamicTest(
                             String.format("part %d - example %d", part, i + 1),
-                            () -> check(part, example.data(), example.result(), false)));
+                            () -> check(part, puzzle.data(), puzzle.expected(), false)));
                 }
                 final Solution solution = method.getAnnotation(Solution.class);
                 if (solution != null) {

@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Longs;
 
 public class D01 extends Aoc {
@@ -13,7 +12,7 @@ public class D01 extends Aoc {
         ids = Longs.fromString(input).uniqueSortedByFrequency();
     }
 
-    @Example(data = """
+    @Puzzle(data = """
             57
             57
             55
@@ -36,14 +35,14 @@ public class D01 extends Aoc {
             43
             76
             """,
-            result = "186276")
-    @Solution("71020800")
+            expected = "186276")
+    @Puzzle(expected = "71020800")
     @Override
     public long star1() {
         return ids.last(3).prod();
     }
 
-    @Example(data = """
+    @Puzzle(data = """
             57
             57
             55
@@ -66,8 +65,8 @@ public class D01 extends Aoc {
             43
             76
             """,
-            result = "193050")
-    @Solution("31507434")
+            expected = "193050")
+    @Puzzle(expected = "31507434")
     @Override
     public long star2() {
         return ids.first(3).prod();

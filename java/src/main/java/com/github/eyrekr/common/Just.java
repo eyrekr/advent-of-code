@@ -22,4 +22,9 @@ public final class Just {
     public static void sleep(final long millis) {
         Uninterruptibles.sleepUninterruptibly(millis, TimeUnit.MILLISECONDS);
     }
+
+    public static String firstNonBlank(final String... strings) {
+        for (final String s : strings) if (s != null && !s.isBlank()) return s;
+        return null;
+    }
 }

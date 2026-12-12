@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Arr;
 import com.github.eyrekr.immutable.Seq;
 
@@ -25,8 +24,8 @@ public class D02 extends Aoc {
         program = Arr.ofCharactersFromString(input).map(D02::waypoint);
     }
 
-    @Example(data = "obbvb", result = "16")
-    @Solution("3341")
+    @Puzzle(data = "obbvb", expected = "16")
+    @Puzzle(expected = "3341")
     @Override
     public long star1() {
         long distance = 0;
@@ -38,8 +37,8 @@ public class D02 extends Aoc {
         return distance;
     }
 
-    @Example(data = "rybryb", result = "32")
-    @Solution("5497")
+    @Puzzle(data = "rybryb", expected = "32")
+    @Puzzle(expected = "5497")
     @Override
     public long star2() {
         final long[] histogram = new long[6];

@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.mutable.Arr;
 
 import java.math.BigInteger;
@@ -73,26 +72,26 @@ public class D08 extends Aoc {
         this.input = Input.from(input);
     }
 
-    @Example(data = """
+    @Puzzle(data = """
             Seed: abcde
             Password start: 60
             Password length: 8
             """,
-            result = "dceacbed")
-    @Solution("gvdnvpjdntspjdgd")
+            expected = "dceacbed")
+    @Puzzle(expected = "gvdnvpjdntspjdgd")
     @Override
     public String part1() {
         return solve(0);
     }
 
-    @Example(data = """
+    @Puzzle(data = """
             Seed: abcde
             Password start: 60
             Password length: 8
             """,
-            result = "edebcaac"
+            expected = "edebcaac"
     )
-    @Solution("pjndgvtsppvntspj")
+    @Puzzle(expected = "pjndgvtsppvntspj")
     @Override
     public String part2() {
         return solve(Offset);

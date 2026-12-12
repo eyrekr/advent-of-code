@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.AdventOfCode;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.mutable.Arr;
 import com.github.eyrekr.mutable.EGrid;
 import com.github.eyrekr.mutable.EGrid.It;
@@ -38,7 +37,7 @@ public class D09 extends AdventOfCode<EGrid> {
         return grid;
     }
 
-    @Example(
+    @Puzzle(
             name = "initial",
             data = """
                     ...#..
@@ -48,15 +47,15 @@ public class D09 extends AdventOfCode<EGrid> {
                     ......
                     ...#..
                     """,
-            result = "290521")
-    @Example(name = "simple",
+            expected = "290521")
+    @Puzzle(name = "simple",
             data = """
                     F-7
                     |#|
                     L-J
                     """,
-            result = "50104")
-    @Example(
+            expected = "50104")
+    @Puzzle(
             name = "complex",
             data = """
                     ..........
@@ -70,15 +69,15 @@ public class D09 extends AdventOfCode<EGrid> {
                     ..||..-.-.
                     ..........
                     """,
-            result = "1853455")
-    @Solution("8036620203")
+            expected = "1853455")
+    @Puzzle(expected = "8036620203")
     public Long part1(final EGrid grid) {
         repair(grid);
         grid.print(this::format);
         return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
     }
 
-    @Example(
+    @Puzzle(
             name = "initial",
             data = """
                     F-7#F7
@@ -88,8 +87,8 @@ public class D09 extends AdventOfCode<EGrid> {
                     F.....
                     L-J#LJ
                     """,
-            result = "662985")
-    @Example(
+            expected = "662985")
+    @Puzzle(
             name = "complex",
             data = """
                     ..........
@@ -103,7 +102,7 @@ public class D09 extends AdventOfCode<EGrid> {
                     ..||..-.-.
                     ..........
                     """,
-            result = "2663193")
+            expected = "2663193")
     public Long part2(final EGrid grid) {
         return null;
     }

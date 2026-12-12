@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Arr;
 import com.github.eyrekr.math.Q;
 
@@ -39,7 +38,7 @@ public class D07 extends Aoc {
         locations = Arr.ofLinesFromString(input).map(Location::fromLine);
     }
 
-    @Example(data = """
+    @Puzzle(data = """
             A is at 10606,13707
             B is +17,-161 from A
             C is -91,+60 from D
@@ -49,14 +48,14 @@ public class D07 extends Aoc {
             F is at 9960,13817
             D is between E and B
             """,
-            result = "10185,13797")
-    @Solution("15286,14726")
+            expected = "10185,13797")
+    @Puzzle(expected = "15286,14726")
     @Override
     public String part1() {
         return find("SHOVEL");
     }
 
-    @Solution("11719,14667")
+    @Puzzle(expected = "11719,14667")
     @Override
     public String part2() {
         return find("X");

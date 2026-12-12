@@ -1,7 +1,6 @@
 package com.github.eyrekr;
 
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.output.Out;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -11,6 +10,7 @@ import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.github.eyrekr.common.Just.firstNonBlank;
 import static java.util.Comparator.comparing;
 
 public class AdventOfCode<I> {
@@ -33,18 +33,14 @@ public class AdventOfCode<I> {
     public final void solveUsingAnnotations() {
         final Method[] methods = this.getClass().getMethods();
         Arrays.sort(methods, comparing(Method::getName));
-        for (final Method method : methods) {
-            final Example[] examples = method.getAnnotationsByType(Example.class);
-            for (final Example example : examples) run(method, "example - " + example.name(), example.data(), example.result());
-
-            final Solution solution = method.getAnnotation(Solution.class);
-            if (solution != null) run(method, "star", puzzleInput, solution.value());
-        }
+        for (final Method method : methods)
+            for (final Puzzle puzzle : method.getAnnotationsByType(Puzzle.class))
+                run(method, firstNonBlank(puzzle.name(), method.getName()), firstNonBlank(puzzle.data(), puzzleInput), puzzle.expected());
     }
 
-    private void run(final Method method, final String id, final String data, final String expected) {
+    private void run(final Method method, final String name, final String data, final String expected) {
         try {
-            Out.print("%s - %-10s\n", method.getName(), id);
+            Out.print("%s\n", name);
 
             final long t0 = System.nanoTime();
             final I input = parse(data);

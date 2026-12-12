@@ -8,9 +8,9 @@ import java.lang.annotation.Target;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
-@Repeatable(Examples.class)
-public @interface Example {
-    String name() default "example";
-    String data();
-    String result() default "";
+@Repeatable(Puzzles.class)
+public @interface Puzzle {
+    String name() default "";
+    String data() default "";
+    String expected();
 }

@@ -1,8 +1,7 @@
 package com.github.eyrekr.y2026;
 
 import com.github.eyrekr.Aoc;
-import com.github.eyrekr.annotation.Example;
-import com.github.eyrekr.annotation.Solution;
+import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Longs;
 import com.github.eyrekr.mutable.Arr;
 import org.apache.commons.lang3.StringUtils;
@@ -22,8 +21,8 @@ public class D05 extends Aoc {
         this.buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
     }
 
-    @Example(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", result = "4268")
-    @Solution("24395")
+    @Puzzle(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "4268")
+    @Puzzle(expected = "24395")
     @Override
     public long star1() {
         final Arr<Long> reachable = Arr.of(0L); // 0 is always obtainable with 0 presses
@@ -42,8 +41,8 @@ public class D05 extends Aoc {
         return reachable.unique().reduce(0L, Long::sum);
     }
 
-    @Example(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", result = "35332647")
-    @Solution("41656435")
+    @Puzzle(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "35332647")
+    @Puzzle(expected = "41656435")
     @Override
     public long star2() {
         final Set<Long> reachable = new HashSet<>();
