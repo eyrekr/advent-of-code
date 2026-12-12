@@ -52,7 +52,7 @@ public class D09 implements AdventOfCode {
                     """,
             expected = "1853455")
     @Puzzle(expected = "8036620203")
-    public Long part1(final String input) {
+    public long part1(final String input) {
         final EGrid grid = prepare(input);
         repair(grid);
         grid.print(this::format);
@@ -85,8 +85,8 @@ public class D09 implements AdventOfCode {
                     ..........
                     """,
             expected = "2663193")
-    public Long part2(final String input) {
-        return null;
+    public long part2(final String input) {
+        return 0;
     }
 
     EGrid prepare(final String input) {

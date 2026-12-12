@@ -1,6 +1,6 @@
 package com.github.eyrekr.y2026;
 
-import com.github.eyrekr.Aoc;
+import com.github.eyrekr.AdventOfCode;
 import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.immutable.Longs;
 import com.github.eyrekr.mutable.Arr;
@@ -13,18 +13,14 @@ import java.util.Set;
  * The solution is straightforward simulation of the button behaviour.
  * For the part 2, memoize digits to avoid duplicate work.
  */
-public class D05 extends Aoc {
+public class D05 implements AdventOfCode {
 
-    final Arr<Button> buttons;
 
-    D05(final String input) {
-        this.buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
-    }
-
-    @Puzzle(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "4268")
+    @Puzzle(name = "part 1 - example", data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "4268")
     @Puzzle(expected = "24395")
-    @Override
-    public long star1() {
+    public long star1(final String input) {
+        final Arr<Button> buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
+
         final Arr<Long> reachable = Arr.of(0L); // 0 is always obtainable with 0 presses
         for (final Button b1 : buttons) {
             final long valueAfter1stPress = b1.press(0L);
@@ -41,10 +37,11 @@ public class D05 extends Aoc {
         return reachable.unique().reduce(0L, Long::sum);
     }
 
-    @Puzzle(data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "35332647")
+    @Puzzle(name = "part 2 - example", data = "[9] [*9] [/2] [1->9] [oct] [bksp]", expected = "35332647")
     @Puzzle(expected = "41656435")
-    @Override
-    public long star2() {
+    public long star2(final String input) {
+        final Arr<Button> buttons = Arr.fromArray(StringUtils.split(input, " ")).map(Button::from);
+
         final Set<Long> reachable = new HashSet<>();
         reachable.add(0L);
 
@@ -98,6 +95,10 @@ public class D05 extends Aoc {
                 default -> value -> value * 10 + Character.digit(button.charAt(1), 10);
             };
         }
+    }
+
+    public static void main(String[] args) {
+        new D05().solveUsingAnnotations();
     }
 
 }
