@@ -2,11 +2,13 @@ package com.github.eyrekr;
 
 import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.output.Out;
+import com.google.common.base.Suppliers;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,12 +18,12 @@ import static org.apache.commons.lang3.StringUtils.firstNonBlank;
 public interface AdventOfCode {
 
     default void solveUsingAnnotations() {
-        final String puzzleInput = tryToLoadMainResource(getClass());
+        final Supplier<String> puzzleInput = Suppliers.memoize(() -> tryToLoadMainResource(getClass()));
         final Method[] methods = this.getClass().getMethods();
         Arrays.sort(methods, comparing(Method::getName));
         for (final Method method : methods)
             for (final Puzzle puzzle : method.getAnnotationsByType(Puzzle.class))
-                run(method, firstNonBlank(puzzle.name(), method.getName()), firstNonBlank(puzzle.data(), puzzleInput), puzzle.expected());
+                run(method, firstNonBlank(puzzle.name(), method.getName()), firstNonBlank(puzzle.data(), puzzleInput.get()), puzzle.expected());
     }
 
     private void run(final Method method, final String description, final String input, final String expectedOutput) {
@@ -30,14 +32,10 @@ public interface AdventOfCode {
 
             final long t0 = System.nanoTime();
             final String actual = String.valueOf(method.invoke(this, input));
-            final long duration = System.nanoTime() - t0;
+            final String duration = humanReadableDuration(System.nanoTime() - t0);
 
-            if (expectedOutput.equals(actual)) Out.print("@G%s@@ in %s\n", actual, humanReadableDuration(duration));
-            else Out.print(
-                    "@R%s@@ (expected @C%s@@) in %s\n",
-                    actual,
-                    expectedOutput,
-                    humanReadableDuration(duration));
+            if (expectedOutput.equals(actual)) Out.print("@G%s@@ in %s\n", actual, duration);
+            else Out.print("@R%s@@ (expected @C%s@@) in %s\n", actual, expectedOutput, duration);
         } catch (final IllegalAccessException | InvocationTargetException e) {
             ExceptionUtils.rethrow(e); // sneaky throw hack
         }
