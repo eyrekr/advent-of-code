@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 import static java.util.Comparator.comparing;
 
-public class AdventOfCode<I, R> {
+public class AdventOfCode<I> {
 
     private static final Pattern YearAndDay = Pattern.compile(".*y(\\d{4}).*D(\\d{1,2}).*");
     public final String puzzleInput;
