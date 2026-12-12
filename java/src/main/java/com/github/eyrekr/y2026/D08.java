@@ -1,6 +1,6 @@
 package com.github.eyrekr.y2026;
 
-import com.github.eyrekr.Aoc;
+import com.github.eyrekr.AdventOfCode;
 import com.github.eyrekr.annotation.Puzzle;
 import com.github.eyrekr.mutable.Arr;
 
@@ -63,63 +63,37 @@ import java.util.regex.Pattern;
  * <p>
  * Caveat: positions in the example input start counting from {@code 1} and not {@code 0}.
  */
-public class D08 extends Aoc {
+public class D08 implements AdventOfCode {
 
     static final long Offset = 100_000_000_000_000L;
-    final Input input;
 
-    D08(final String input) {
-        this.input = Input.from(input);
-    }
-
-    @Puzzle(data = """
-            Seed: abcde
-            Password start: 60
-            Password length: 8
-            """,
+    @Puzzle(name = "part 1 - example",
+            data = """
+                    Seed: abcde
+                    Password start: 60
+                    Password length: 8
+                    """,
             expected = "dceacbed")
     @Puzzle(expected = "gvdnvpjdntspjdgd")
-    @Override
-    public String part1() {
-        return solve(0);
+    public String part1(final String input) {
+        return Solution.from(input).solve(0);
     }
 
-    @Puzzle(data = """
-            Seed: abcde
-            Password start: 60
-            Password length: 8
-            """,
+    @Puzzle(name = "part 2 - example",
+            data = """
+                    Seed: abcde
+                    Password start: 60
+                    Password length: 8
+                    """,
             expected = "edebcaac"
     )
     @Puzzle(expected = "pjndgvtsppvntspj")
-    @Override
-    public String part2() {
-        return solve(Offset);
+    public String part2(final String input) {
+        return Solution.from(input).solve(Offset);
     }
 
-    String solve(final long offset) {
-        return Arr.range(input.start - 1 + offset, input.start - 1 + offset + input.length)
-                .map(this::reduceToPositionInSeed)
-                .map(Long::intValue)
-                .map(input.seed::charAt)
-                .toString();
-    }
-
-    long reduceToPositionInSeed(final long position) {
-        final long k = findBlock(position);
-        return k == 0 ? position : reduceToPositionInSeed(k - 1 + input.rightEdgeOfBlock(k) - position);
-    }
-
-    long findBlock(final long position) {
-        final long n = input.seed.length();
-        if (position < n) return 0;
-        final long d = 1 - 8 * (n - 1 - position);
-        final long k = (BigInteger.valueOf(d).sqrt().longValue() - 1) / 2;
-        return position <= input.rightEdgeOfBlock(k) ? k : k + 1;
-    }
-
-    record Input(String seed, int start, int length) {
-        static Input from(final String input) {
+    record Solution(String seed, int start, int length) {
+        static Solution from(final String input) {
             final Matcher match = Pattern.compile("""
                                     Seed: (\\w+)
                                     Password start: (\\d+)
@@ -127,12 +101,37 @@ public class D08 extends Aoc {
                                     """,
                             Pattern.DOTALL | Pattern.MULTILINE)
                     .matcher(input);
-            if (match.matches()) return new Input(match.group(1), Integer.parseInt(match.group(2)), Integer.parseInt(match.group(3)));
+            if (match.matches()) return new Solution(match.group(1), Integer.parseInt(match.group(2)), Integer.parseInt(match.group(3)));
             throw new IllegalStateException(input);
         }
 
         long rightEdgeOfBlock(final long k) {
             return k * (k + 1) / 2 + seed.length() - 1;
         }
+
+        String solve(final long offset) {
+            return Arr.range(start - 1 + offset, start - 1 + offset + length)
+                    .map(this::reduceToPositionInSeed)
+                    .map(Long::intValue)
+                    .map(seed::charAt)
+                    .toString();
+        }
+
+        long reduceToPositionInSeed(final long position) {
+            final long k = findBlock(position);
+            return k == 0 ? position : reduceToPositionInSeed(k - 1 + rightEdgeOfBlock(k) - position);
+        }
+
+        long findBlock(final long position) {
+            final long n = seed.length();
+            if (position < n) return 0;
+            final long d = 1 - 8 * (n - 1 - position);
+            final long k = (BigInteger.valueOf(d).sqrt().longValue() - 1) / 2;
+            return position <= rightEdgeOfBlock(k) ? k : k + 1;
+        }
+    }
+
+    public static void main(String[] args) {
+        new D08().solveUsingAnnotations();
     }
 }
