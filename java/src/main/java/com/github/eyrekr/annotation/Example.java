@@ -10,6 +10,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Repeatable(Examples.class)
 public @interface Example {
+    String name() default "example";
     String data();
     String result() default "";
 }
