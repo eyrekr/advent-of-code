@@ -18,39 +18,9 @@ public class D09 implements AdventOfCode {
     static final State[] States = new State[]{State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Open, State.Open, State.Open};
     static final long[] Microseconds = new long[]{0, 0, 0, 2, 0, 11, 5, 0, 0, 13, 7, 0, 3, 0, 0, 0};
 
-    @Puzzle(
-            name = "initial",
-            data = """
-                    ...#..
-                    ......
-                    F...F.
-                    L..7..
-                    ......
-                    ...#..
-                    """,
-            expected = "290521")
-    @Puzzle(name = "simple",
-            data = """
-                    F-7
-                    |#|
-                    L-J
-                    """,
-            expected = "50104")
-    @Puzzle(
-            name = "complex",
-            data = """
-                    ..........
-                    .|.F..|...
-                    ..|....-..
-                    ...L.F-..J
-                    L...#...-.
-                    .....-...|
-                    ..7#L..|..
-                    |.........
-                    ..||..-.-.
-                    ..........
-                    """,
-            expected = "1853455")
+    @Puzzle(name = "part 1 - initial", data = Example.Initial, expected = "290521")
+    @Puzzle(name = "part 1 - simple", data = Example.Simple, expected = "50104")
+    @Puzzle(name = "part 1 - complex", data = Example.Complex, expected = "1853455")
     @Puzzle(expected = "8036620203")
     public long part1(final String input) {
         final EGrid grid = prepare(input);
@@ -59,32 +29,8 @@ public class D09 implements AdventOfCode {
         return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
     }
 
-    @Puzzle(
-            name = "initial",
-            data = """
-                    F-7#F7
-                    L.....
-                    F..JF.
-                    L..7..
-                    F.....
-                    L-J#LJ
-                    """,
-            expected = "662985")
-    @Puzzle(
-            name = "complex",
-            data = """
-                    ..........
-                    .|.F..|...
-                    ..|....-..
-                    ...L.F-..J
-                    L...#...-.
-                    .....-...|
-                    ..7#L..|..
-                    |.........
-                    ..||..-.-.
-                    ..........
-                    """,
-            expected = "2663193")
+    @Puzzle(name = "part 2 - initial", data = Example.Initial, expected = "662985")
+    @Puzzle(name = "part 2 - complex", data = Example.Complex, expected = "2663193")
     public long part2(final String input) {
         return 0;
     }
@@ -185,6 +131,34 @@ public class D09 implements AdventOfCode {
             if (initialValue != it.value()) consumer.accept(this);
             return this;
         }
+    }
+
+    interface Example {
+        String Initial = """
+                ...#..
+                ......
+                F...F.
+                L..7..
+                ......
+                ...#..
+                """;
+        String Simple = """
+                F-7
+                |#|
+                L-J
+                """;
+        String Complex = """
+                ..........
+                .|.F..|...
+                ..|....-..
+                ...L.F-..J
+                L...#...-.
+                .....-...|
+                ..7#L..|..
+                |.........
+                ..||..-.-.
+                ..........
+                """;
     }
 
     public static void main(String[] args) {

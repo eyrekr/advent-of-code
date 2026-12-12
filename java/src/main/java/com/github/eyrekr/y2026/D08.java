@@ -65,28 +65,20 @@ import java.util.regex.Pattern;
  */
 public class D08 implements AdventOfCode {
 
+    static final String Example = """
+            Seed: abcde
+            Password start: 60
+            Password length: 8
+            """;
     static final long Offset = 100_000_000_000_000L;
 
-    @Puzzle(name = "part 1 - example",
-            data = """
-                    Seed: abcde
-                    Password start: 60
-                    Password length: 8
-                    """,
-            expected = "dceacbed")
+    @Puzzle(name = "part 1 - example", data = Example, expected = "dceacbed")
     @Puzzle(expected = "gvdnvpjdntspjdgd")
     public String part1(final String input) {
         return Solution.from(input).solve(0);
     }
 
-    @Puzzle(name = "part 2 - example",
-            data = """
-                    Seed: abcde
-                    Password start: 60
-                    Password length: 8
-                    """,
-            expected = "edebcaac"
-    )
+    @Puzzle(name = "part 2 - example", data = Example, expected = "edebcaac")
     @Puzzle(expected = "pjndgvtsppvntspj")
     public String part2(final String input) {
         return Solution.from(input).solve(Offset);
