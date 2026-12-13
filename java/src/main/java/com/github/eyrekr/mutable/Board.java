@@ -152,7 +152,7 @@ public final class Board<IT extends It> implements Container<IT> {
     @Override
     public Board<IT> each(final Consumer<? super IT> consumer) {
         final IT it = Board.this.it();
-        for (int i = 0; i < size; i++) consumer.accept((IT) it.set(i));
+        for (int i = 0; i < size; i++) consumer.accept((IT) it.at(i));
         return this;
     }
 
@@ -160,21 +160,21 @@ public final class Board<IT extends It> implements Container<IT> {
     public <R> R reduce(final R init, final BiFunction<? super R, ? super IT, ? extends R> reducer) {
         final IT it = Board.this.it();
         R value = init;
-        for (int i = 0; i < size; i++) value = reducer.apply(value, (IT) it.set(i));
+        for (int i = 0; i < size; i++) value = reducer.apply(value, (IT) it.at(i));
         return value;
     }
 
     @Override
     public <R> R reduceTo(final R init, final BiConsumer<? super R, ? super IT> reducer) {
         final IT it = Board.this.it();
-        for (int i = 0; i < size; i++) reducer.accept(init, (IT) it.set(i));
+        for (int i = 0; i < size; i++) reducer.accept(init, (IT) it.at(i));
         return init;
     }
 
     @Override
     public Arr<IT> toArr() {
         final Arr<IT> arr = Arr.empty();
-        for (int i = 0; i < size; i++) arr.addLast((IT) Board.this.it().set(i));
+        for (int i = 0; i < size; i++) arr.addLast((IT) Board.this.it().at(i));
         return arr;
     }
 
@@ -187,7 +187,7 @@ public final class Board<IT extends It> implements Container<IT> {
         final StringBuilder builder = new StringBuilder();
         final IT it = it();
         for (int i = 0; i < size; i++) {
-            consumer.accept(builder, (IT) it.set(i));
+            consumer.accept(builder, (IT) it.at(i));
             if (i % cols == 0 && i > 0) builder.append('\n');
         }
         System.out.println(builder.toString());
@@ -257,27 +257,28 @@ public final class Board<IT extends It> implements Container<IT> {
         public boolean inside = true;
         public int border = None;
 
-        public IT set(final int i) {
+        public IT at(final int i) {
             this.row = i / cols;
             this.col = i % cols;
             return load();
         }
 
-        public IT set(final int row, final int col) {
-            return set(row * cols + col);
+        public IT at(final int row, final int col) {
+            return at(row * cols + col);
         }
 
         public IT follow(final int link) {
             if (hasNotLink(link)) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
-            // FIXME TARGET IT MUST ALSO HAVE OPPOSITE LINK !
-            for (final int l : Decomposed[link])
-                switch (l) {
-                    case Up -> row--;
-                    case Down -> row++;
-                    case Left -> col--;
-                    case Right -> col++;
-                }
-            return load();
+            int row = this.row, col = this.col;
+            switch (link) {
+                case Up -> row--;
+                case Down -> row++;
+                case Left -> col--;
+                case Right -> col++;
+                default -> throw new IllegalStateException("expected simple link but got composite " + Symbols[link]);
+            }
+            if (clone().at(row, col).hasNotLink(Opposite[link])) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
+            return at(row, col);
         }
 
         public IT load() {
@@ -443,7 +444,7 @@ public final class Board<IT extends It> implements Container<IT> {
 
         @Override
         public IT clone() {
-            return (IT) Board.this.it().set(row, col);
+            return (IT) Board.this.it().at(row, col);
         }
 
         @Override
