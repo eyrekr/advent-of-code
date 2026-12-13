@@ -14,8 +14,27 @@ public class D09 implements AdventOfCode {
 
     static final int Up = 1, Down = 2, Right = 4, Left = 8;
     static final int[] Opposite = new int[]{0, Down, Up, 0, Left, 0, 0, 0, Right};
+    static final int[][] Decomposed = new int[][]{
+            {},
+            {Up},
+            {Down},
+            {Up, Down},
+            {Right},
+            {Up, Right},
+            {Down, Right},
+            {Up, Down, Right},
+            {Left},
+            {Up, Left},
+            {Down, Left},
+            {Up, Down, Left},
+            {Right, Left},
+            {Up, Right, Left},
+            {Down, Right, Left},
+            {Up, Down, Right, Left}
+    };
     static final char[] Symbols = new char[]{'×', '╵', '╷', '│', '╶', '└', '┌', '├', '╴', '┘', '┐', '┤', '─', '┴', '┬', '┼'};
     static final State[] States = new State[]{State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Closed, State.Closed, State.Open, State.Closed, State.Open, State.Open, State.Open};
+    static final Direction[] Directions = new Direction[]{null, Direction.Up, Direction.Down, null, Direction.Right, null, null, null, Direction.Left};
     static final long[] Microseconds = new long[]{0, 0, 0, 2, 0, 11, 5, 0, 0, 13, 7, 0, 3, 0, 0, 0};
 
     @Puzzle(name = "part 1 - initial", data = Example.Initial, expected = "290521")
@@ -32,12 +51,14 @@ public class D09 implements AdventOfCode {
         return 0;
     }
 
-    record Solution(EGrid grid, int[][] color) {
+    record Solution(EGrid grid, Arr<It>[][] cords) {
 
         static Solution from(final String input) {
             final EGrid grid = EGrid.fromString(input);
+            final Arr<It>[][] cords = new Arr[grid.m][grid.n];
+
             grid.all().each(it -> {
-                final int d = switch (it.ch()) {
+                final int link = switch (it.ch()) {
                     case '.' -> Up | Down | Left | Right;
                     case '|' -> Up | Down;
                     case '-' -> Left | Right;
@@ -47,9 +68,12 @@ public class D09 implements AdventOfCode {
                     case 'J' -> Up | Left;
                     default -> 0;
                 };
-                it.setSymbol(Symbols[d]).setValue(d).setState(States[d]);
+                it.setSymbol(Symbols[link]).setValue(link).setState(States[link]);
             });
-            return new Solution(grid, new int[grid.m][grid.n]);
+
+            // FIXME calculate cords
+
+            return new Solution(grid, cords);
         }
 
         Solution repair() {
@@ -83,9 +107,31 @@ public class D09 implements AdventOfCode {
             return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
         }
 
+        Arr<It> tracePath(final It start) {
+            if (start.isNot(State.Closed)) return Arr.empty();
+            final Arr<It> cord = Arr.of(start);
+            final int[] link = Decomposed[(int) start.value()];
+            // FIXME assert that link has only 2 items
+            tracePathOverLink(start, link[0], cord::addLast);
+            tracePathOverLink(start, link[1], cord::addFirst);
+            return cord;
+        }
+
+        void tracePathOverLink(final It start, final int link, final Consumer<It> collect) {
+
+        }
+
+        // advance iterator over Open and Closed if possible, so that we can use it to move behind the ends
+        It advance(final It it, final int link) {
+            if ((it.value() & link) == 0) return null;
+            final It next = it.clone().setDirection(Directions[link]).go();
+            final boolean connected = (it.value() & link) > 0 && (next.value() & Opposite[link]) > 0;
+            return connected ? next : null;
+        }
+
         static String format(final It it) {
             final int d = (int) it.value();
-            return (States[d] == State.Closed) ? String.valueOf(Symbols[d]) : "⋅";
+            return (States[d] == State.Closed ? "@g" : "@K") + Symbols[d] + "@@";
         }
 
         static long score(final It it) {
@@ -100,16 +146,16 @@ public class D09 implements AdventOfCode {
         final boolean connected;
         final It it;
 
-        Side(final It it, final int direction) {
-            this.it = switch (direction) {
+        Side(final It it, final int link) {
+            this.it = switch (link) { // FIXME simplify: this.it = it.clone().go(Directions[link]);
                 case Up -> it.clone().go(Direction.Up);
                 case Down -> it.clone().go(Direction.Down);
                 case Left -> it.clone().go(Direction.Left);
                 case Right -> it.clone().go(Direction.Right);
-                default -> throw new IllegalArgumentException("Unsupported direction: " + direction);
+                default -> throw new IllegalArgumentException("Unsupported link " + Symbols[link]);
             };
             this.closed = this.it.isNot(State.Open);
-            this.connected = (it.value() & direction) > 0 && (this.it.value() & Opposite[direction]) > 0;
+            this.connected = (it.value() & link) > 0 && (this.it.value() & Opposite[link]) > 0;
         }
     }
 
@@ -124,16 +170,16 @@ public class D09 implements AdventOfCode {
             this.side = new Side[]{null, new Side(it, Up), new Side(it, Down), null, new Side(it, Right), null, null, null, new Side(it, Left)};
         }
 
-        Tile removeLinkIfNotConnected(final int d) {
-            return !side[d].connected ? set(it.value() & ~d) : this;
+        Tile removeLinkIfNotConnected(final int link) {
+            return !side[link].connected ? set(it.value() & ~link) : this;
         }
 
-        Tile forceLinkIfEnclosed(final int a, final int b) {
-            return side[a].connected && side[a].closed && side[b].connected && side[b].closed ? set(a | b) : this;
+        Tile forceLinkIfEnclosed(final int link1, final int link2) { // FIXME use Decomposed[] and just 1 input value
+            return side[link1].connected && side[link1].closed && side[link2].connected && side[link2].closed ? set(link1 | link2) : this;
         }
 
-        Tile set(final long value) {
-            it.setSymbol(Symbols[(int) value]).setValue(value).setState(States[(int) value]);
+        Tile set(final long link) {
+            it.setSymbol(Symbols[(int) link]).setValue(link).setState(States[(int) link]);
             return this;
         }
 
