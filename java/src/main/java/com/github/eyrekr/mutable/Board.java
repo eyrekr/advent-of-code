@@ -9,6 +9,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+@SuppressWarnings("unchecked")
 public final class Board<IT extends It> implements Container<IT> {
 
     public static final char Void = '\0';
@@ -106,7 +107,7 @@ public final class Board<IT extends It> implements Container<IT> {
     }
 
     /**
-     * Override this method if you need your own implementation of It
+     * Override this method if you need your own implementation of {@code It}
      */
     public IT it() {
         return (IT) new It();
@@ -317,7 +318,6 @@ public final class Board<IT extends It> implements Container<IT> {
             return (IT) this;
         }
 
-
         public boolean is(final char symbol) {
             return symbol == this.symbol;
         }
@@ -430,16 +430,16 @@ public final class Board<IT extends It> implements Container<IT> {
             return (this.link & link) != link;
         }
 
-        public It setLink(final int link) {
+        public IT setLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot set link outside of the board");
             this.link = Board.this.link[row * cols + col] = link;
-            return this;
+            return (IT)this;
         }
 
-        public It removeLink(final int link) {
+        public IT removeLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot remove link outside of the board");
             this.link = Board.this.link[row * cols + col] = this.link & ~link;
-            return this;
+            return(IT) this;
         }
 
         @Override
