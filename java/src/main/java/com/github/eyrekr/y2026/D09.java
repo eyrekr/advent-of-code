@@ -6,11 +6,10 @@ import com.github.eyrekr.mutable.Arr;
 import com.github.eyrekr.mutable.EGrid;
 import com.github.eyrekr.mutable.EGrid.It;
 import com.github.eyrekr.mutable.State;
+import com.github.eyrekr.output.Out;
 import com.github.eyrekr.raster.Direction;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public class D09 implements AdventOfCode {
@@ -50,8 +49,23 @@ public class D09 implements AdventOfCode {
 
     @Puzzle(name = "part 2 - initial", data = Example.Initial, expected = "662985")
     @Puzzle(name = "part 2 - complex", data = Example.Complex, expected = "2663193")
+    @Puzzle(expected = "8779430887")
     public long part2(final String input) {
-        return 0;
+        return Mainboard.from(input)
+                .repair()
+                .preventPrematureCircuitClose()
+                .repair()
+                .preventPrematureCircuitClose()
+                .repair()
+                .preventPrematureCircuitClose()
+                .repair()
+                .preventPrematureCircuitClose()
+                .repair()
+                .preventPrematureCircuitClose()
+                .repair()
+                .preventPrematureCircuitClose()
+                .print()
+                .score();
     }
 
     record Mainboard(EGrid grid) {
@@ -78,7 +92,7 @@ public class D09 implements AdventOfCode {
             final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
             unfinished.whileNotEmpty(it -> {
                 if (it.is(State.Closed)) return;
-                new Tile(it)
+                new Tile(it, null)
                         .removeLinkIfNotConnected(Up)
                         .removeLinkIfNotConnected(Down)
                         .removeLinkIfNotConnected(Right)
@@ -97,56 +111,37 @@ public class D09 implements AdventOfCode {
         }
 
         Mainboard preventPrematureCircuitClose() {
-            final int[][] circuit = circuits();
-            @FunctionalInterface
-            interface EndsOfTheSameCircuit {
-                int circuit(Tile a, Tile b, int link);
-            }
-            final EndsOfTheSameCircuit endsOfTheSameCircuit = (a,b,link) -> {
-                if(a.it.is(State.Open) && b.it.is(State.Open))
-                    for(final int l : Decomposed[link])
-                        if(a.side[l].connected
-                                && a.side[l].closed
-                                && b.side[l].connected
-                                && b.side[l].closed
-                        && )
+            final Circuits circuits = new Circuits(grid);
+            //circuits.print();
 
-            };
             grid.where(State.Open).each(it -> {
-                if (it.is(State.Closed)) return;
-                final Tile a = new Tile(it);
-                if(a.side[Right].connected && !a.side[Right].closed){
-                    final Tile b = new Tile(a.side[Right].it);
-                    if(a.side[Up].connected && a.side[Up].closed && b.side[Up].connected && b.side[Up].closed && ){
-
+                //Out.print("Looking at: %d,%d\n", it.x, it.y);
+                if (it.isNot(State.Open)) return;
+                final Tile a = circuits.tile(it);
+                if (a.side[Right].connected && !a.side[Right].closed) {
+                    final Tile b = circuits.tile(a.side[Right].it);
+                    final int circuit = circuits.endsOfTheSameCircuit(a, b);
+                    if (circuit > 0) {
+                        a.remove(Right);
+                        if (a.it.is(State.Closed)) circuits.circuit[a.it.x][a.it.y] = circuit;
+                        b.remove(Left);
+                        if (b.it.is(State.Closed)) circuits.circuit[b.it.x][b.it.y] = circuit;
+                        return;
                     }
                 }
-
+                if (a.side[Down].connected && !a.side[Down].closed) {
+                    final Tile b = circuits.tile(a.side[Down].it);
+                    final int circuit = circuits.endsOfTheSameCircuit(a, b);
+                    if (circuit > 0) {
+                        a.remove(Down);
+                        if (a.it.is(State.Closed)) circuits.circuit[a.it.x][a.it.y] = circuit;
+                        b.remove(Up);
+                        if (b.it.is(State.Closed)) circuits.circuit[b.it.x][b.it.y] = circuit;
+                        return;
+                    }
+                }
             });
             return this;
-        }
-
-        int[][] circuits() {
-            final AtomicInteger count = new AtomicInteger();
-            final int[][] circuit = new int[grid.m][grid.n];
-            final BiConsumer<It, Integer> trace = (it, link) -> {
-                int l = link;
-                while (it.is(State.Closed)) {
-                    circuit[it.x][it.y] = count.get();
-                    it.setDirection(Directions[l]).go();
-                    l = (int) it.value() & ~Opposite[l];
-                }
-            };
-
-            grid.where(State.Closed).each(it -> {
-                if (circuit[it.x][it.y] > 0) return;
-                count.incrementAndGet();
-                final int[] link = Decomposed[(int) it.value()];
-                trace.accept(it.clone(), link[0]);
-                trace.accept(it.clone(), link[1]);
-            });
-
-            return circuit;
         }
 
         Mainboard print() {
@@ -160,7 +155,7 @@ public class D09 implements AdventOfCode {
 
         static String format(final It it) {
             final int d = (int) it.value();
-            return (States[d] == State.Closed ? "@g" : "@K") + Symbols[d] + "@@";
+            return (States[d] == State.Closed ? "@g" : "@W") + Symbols[d] + "@@";
         }
 
         static long score(final It it) {
@@ -169,29 +164,52 @@ public class D09 implements AdventOfCode {
         }
     }
 
-    @Deprecated
     static class Circuits {
         final AtomicInteger count = new AtomicInteger();
         final int[][] circuit;
 
         Circuits(final EGrid grid) {
             circuit = new int[grid.m][grid.n];
-            final Arr<It> unfinished = grid.where(State.Closed).collect();
-            unfinished.whileNotEmpty(it -> {
+            grid.where(State.Closed).each(it -> {
                 if (circuit[it.x][it.y] > 0) return;
-                count.incrementAndGet();
                 final int[] link = Decomposed[(int) it.value()];
-                traceCircuit(it.clone(), link[0]);
-                traceCircuit(it.clone(), link[1]);
+                if (link.length == 2) { // × is also closed, yet does not offer any links
+                    count.incrementAndGet();
+                    traceCircuit(it.clone(), link[0]);
+                    traceCircuit(it.clone(), link[1]);
+                }
             });
         }
 
         void traceCircuit(final It it, final int link) {
-            int l = link;
-            while (it.is(State.Closed)) {
+            int l = link, length = 0;
+            while (it.is(State.Closed) && (circuit[it.x][it.y] == 0 || length == 0)) { // prevent infinite loops
                 circuit[it.x][it.y] = count.get();
                 it.setDirection(Directions[l]).go();
                 l = (int) it.value() & ~Opposite[l];
+                length++;
+            }
+        }
+
+        Tile tile(final It it) {
+            return new Tile(it, circuit);
+        }
+
+        int endsOfTheSameCircuit(final Tile a, final Tile b) {
+            if (a.it.is(State.Open) && b.it.is(State.Open))
+                for (final int l1 : Decomposed[Up | Down | Left | Right])
+                    for (final int l2 : Decomposed[Up | Down | Left | Right])
+                        if (a.side[l1].connected && a.side[l1].closed && b.side[l2].connected && b.side[l2].closed && a.side[l1].circuit == b.side[l2].circuit)
+                            return a.side[l1].circuit;
+            return 0;
+        }
+
+        void print() {
+            for (int y = 0; y < circuit.length; y++) {
+                for (int x = 0; x < circuit[y].length; x++)
+                    if (circuit[x][y] == 0) Out.print(" ");
+                    else Out.print(Character.toString('a' + circuit[x][y]));
+                Out.print("\n");
             }
         }
     }
@@ -200,8 +218,9 @@ public class D09 implements AdventOfCode {
         final boolean closed;
         final boolean connected;
         final It it;
+        final int circuit;
 
-        Side(final It it, final int link) {
+        Side(final It it, final int link, final int[][] circuit) {
             this.it = switch (link) { // FIXME simplify: this.it = it.clone().go(Directions[link]);
                 case Up -> it.clone().go(Direction.Up);
                 case Down -> it.clone().go(Direction.Down);
@@ -211,6 +230,7 @@ public class D09 implements AdventOfCode {
             };
             this.closed = this.it.isNot(State.Open);
             this.connected = (it.value() & link) > 0 && (this.it.value() & Opposite[link]) > 0;
+            this.circuit = circuit != null && this.it.inside() ? circuit[this.it.x][this.it.y] : 0;
         }
     }
 
@@ -219,18 +239,22 @@ public class D09 implements AdventOfCode {
         final Side[] side;
         final long initialValue;
 
-        Tile(final It it) {
+        Tile(final It it, final int[][] circuit) {
             this.it = it;
             this.initialValue = it.value();
-            this.side = new Side[]{null, new Side(it, Up), new Side(it, Down), null, new Side(it, Right), null, null, null, new Side(it, Left)};
+            this.side = new Side[]{null, new Side(it, Up, circuit), new Side(it, Down, circuit), null, new Side(it, Right, circuit), null, null, null, new Side(it, Left, circuit)};
         }
 
         Tile removeLinkIfNotConnected(final int link) {
-            return !side[link].connected ? set(it.value() & ~link) : this;
+            return !side[link].connected ? remove(link) : this;
         }
 
         Tile forceLinkIfEnclosed(final int link1, final int link2) { // FIXME use Decomposed[] and just 1 input value
             return side[link1].connected && side[link1].closed && side[link2].connected && side[link2].closed ? set(link1 | link2) : this;
+        }
+
+        Tile remove(final int link) {
+            return set(it.value() & ~link);
         }
 
         Tile set(final long link) {
@@ -274,5 +298,14 @@ public class D09 implements AdventOfCode {
 
     public static void main(String[] args) {
         new D09().solveUsingAnnotations();
+        /*
+        new D09().part2("""
+                .....
+                .F...
+                .L...
+                .....
+                """);
+
+         */
     }
 }
