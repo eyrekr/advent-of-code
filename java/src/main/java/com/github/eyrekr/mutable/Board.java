@@ -282,6 +282,18 @@ public final class Board<IT extends It> implements Container<IT> {
             return at(row, col);
         }
 
+        public IT tryToFollow(final int link) {
+            final IT that = clone();
+            switch (link) {
+                case Up -> that.at(row - 1, col);
+                case Down -> that.at(row + 1, col);
+                case Left -> that.at(row, col - 1);
+                case Right -> that.at(row, col + 1);
+                default -> throw new IllegalStateException("expected simple link but got composite " + Symbols[link]);
+            }
+            return this.hasLink(link) && that.hasLink(Opposite[link]) ? at(that.row, that.col) : null;
+        }
+
         public IT load() {
             if (row < 0 || row >= rows || col < 0 || col >= cols) {
                 symbol = Void;
@@ -433,18 +445,27 @@ public final class Board<IT extends It> implements Container<IT> {
         public IT setLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot set link outside of the board");
             this.link = Board.this.link[row * cols + col] = link;
-            return (IT)this;
+            return (IT) this;
         }
 
         public IT removeLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot remove link outside of the board");
             this.link = Board.this.link[row * cols + col] = this.link & ~link;
-            return(IT) this;
+            return (IT) this;
         }
 
         public IT[] neighbours() {
-            return ???
-
+            return (IT[]) new Object[]{
+                    this, // center = this
+                    tryToFollow(Up),
+                    tryToFollow(Down),
+                    null,
+                    tryToFollow(Right),
+                    null,
+                    null,
+                    null,
+                    tryToFollow(Left)
+            };
         }
 
         @Override
