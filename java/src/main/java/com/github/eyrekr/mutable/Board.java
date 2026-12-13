@@ -124,9 +124,23 @@ public final class Board<IT extends It> implements Container<IT> {
         final String[] lines = StringUtils.split(input, "\n");
         final int rows = lines.length, cols = lines[0].length();
         final Board<T> board = empty(rows, cols);
-        for (int y = 0; y < rows; y++)
-            for (int x = 0; x < cols; x++)
-                board.symbol[y * rows + cols] = lines[y].charAt(x);
+        for (int row = 0; row < rows; row++)
+            for (int col = 0; col < cols; col++) {
+                final int link = switch (lines[row].charAt(col)) {
+                    case '.' -> Up | Down | Left | Right;
+                    case '|' -> Up | Down;
+                    case '-' -> Left | Right;
+                    case 'F' -> Down | Right;
+                    case '7' -> Down | Left;
+                    case 'L' -> Up | Right;
+                    case 'J' -> Up | Left;
+                    default -> 0;
+                };
+                final int i = row * cols + col;
+                board.symbol[i] = Symbols[link];
+                board.link[i] = link;
+            }
+
         return board;
     }
 
@@ -243,7 +257,6 @@ public final class Board<IT extends It> implements Container<IT> {
         public boolean inside = true;
         public int border = None;
 
-
         public IT set(final int i) {
             this.row = i / cols;
             this.col = i % cols;
@@ -256,6 +269,7 @@ public final class Board<IT extends It> implements Container<IT> {
 
         public IT follow(final int link) {
             if (hasNotLink(link)) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
+            // FIXME TARGET IT MUST ALSO HAVE OPPOSITE LINK !
             for (final int l : Decomposed[link])
                 switch (l) {
                     case Up -> row--;
