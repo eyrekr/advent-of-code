@@ -442,6 +442,11 @@ public final class Board<IT extends It> implements Container<IT> {
             return(IT) this;
         }
 
+        public IT[] neighbours() {
+            return ???
+
+        }
+
         @Override
         public IT clone() {
             return (IT) Board.this.it().at(row, col);
