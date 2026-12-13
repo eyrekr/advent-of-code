@@ -637,6 +637,6 @@ public class EGrid {
         }
     }
 
-     static class DirectionNotSpecifiedException extends IllegalStateException {
+    static class DirectionNotSpecifiedException extends IllegalStateException {
     }
 }

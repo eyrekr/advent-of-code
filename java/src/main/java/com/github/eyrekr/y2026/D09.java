@@ -44,7 +44,7 @@ public class D09 implements AdventOfCode {
     @Puzzle(name = "part 1 - complex", data = Example.Complex, expected = "1853455")
     @Puzzle(expected = "8036620203")
     public long part1(final String input) {
-        return Mainboard.from(input).repair().print().score();
+        return Mainboard.from(input).repair().calculatePrintTime();
     }
 
     @Puzzle(name = "part 2 - initial", data = Example.Initial, expected = "662985")
@@ -64,8 +64,7 @@ public class D09 implements AdventOfCode {
                 .preventPrematureCircuitClose()
                 .repair()
                 .preventPrematureCircuitClose()
-                .print()
-                .score();
+                .calculatePrintTime();
     }
 
     record Mainboard(EGrid grid) {
@@ -149,8 +148,8 @@ public class D09 implements AdventOfCode {
             return this;
         }
 
-        long score() {
-            return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
+        long calculatePrintTime() {
+            return grid.all().reduce(0L, (microseconds, it) -> microseconds + calculatePrintTime(it));
         }
 
         static String format(final It it) {
@@ -158,7 +157,7 @@ public class D09 implements AdventOfCode {
             return (States[d] == State.Closed ? "@g" : "@W") + Symbols[d] + "@@";
         }
 
-        static long score(final It it) {
+        static long calculatePrintTime(final It it) {
             final long factor = 1L + it.y + 1000L * it.x;
             return factor * Microseconds[(int) it.value()];
         }
@@ -294,18 +293,15 @@ public class D09 implements AdventOfCode {
                 ..||..-.-.
                 ..........
                 """;
-    }
-
-    public static void main(String[] args) {
-        new D09().solveUsingAnnotations();
-        /*
-        new D09().part2("""
+        String Unsolvable = """
                 .....
                 .F...
                 .L...
                 .....
-                """);
+                """;
+    }
 
-         */
+    public static void main(String[] args) {
+        new D09().solveUsingAnnotations();
     }
 }

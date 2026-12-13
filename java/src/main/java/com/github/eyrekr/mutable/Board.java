@@ -1,0 +1,432 @@
+package com.github.eyrekr.mutable;
+
+import com.github.eyrekr.mutable.Board.It;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+public final class Board<IT extends It> implements Container<IT> {
+
+    public static final char Void = '\0';
+    public static final int None = 0, Up = 1, Down = 2, Right = 4, Left = 8;
+    public static final int[] Opposite = new int[]{
+            None,
+            Down,
+            Up,
+            Up | Down,
+            Left,
+            Down | Left,
+            Up | Left,
+            Up | Down | Left,
+            Right,
+            Down | Right,
+            Up | Right,
+            Up | Down | Right,
+            Right | Left,
+            Down | Right | Left,
+            Up | Right | Left,
+            Up | Down | Right | Left
+    };
+    public static final int[] RotateClockwise = new int[]{
+            None,
+            Right,
+            Left,
+            Left | Right,
+            Down,
+            Down | Right,
+            Down | Left,
+            Right | Left | Down,
+            Up,
+            Right | Up,
+            Left | Up,
+            Right | Left | Up,
+            Up | Down,
+            Right | Down | Up,
+            Left | Down | Up,
+            Up | Down | Right | Left
+    };
+    static final int[][] Decomposed = new int[][]{
+            {},
+            {Up},
+            {Down},
+            {Up, Down},
+            {Right},
+            {Up, Right},
+            {Down, Right},
+            {Up, Down, Right},
+            {Left},
+            {Up, Left},
+            {Down, Left},
+            {Up, Down, Left},
+            {Right, Left},
+            {Up, Right, Left},
+            {Down, Right, Left},
+            {Up, Down, Right, Left}
+    };
+    static final char[] Symbols = new char[]{'×', '╵', '╷', '│', '╶', '└', '┌', '├', '╴', '┘', '┐', '┤', '─', '┴', '┬', '┼'};
+
+    public final int rows;
+    public final int cols;
+    public final int size;
+    public final char[] symbol;
+    public final long[] value;
+    public final int[] color;
+    public final int[] component;
+    public final int[] link;
+    public final State[] state;
+
+    private Board(final int rows, final int cols) {
+        this.rows = rows;
+        this.cols = cols;
+        this.size = rows * cols;
+        this.symbol = new char[size];
+        this.value = new long[size];
+        this.color = new int[size];
+        this.component = new int[size];
+        this.link = new int[size];
+        this.state = new State[size];
+
+        reset();
+    }
+
+    public Board<IT> reset() {
+        for (int i = 0; i < size; i++) {
+            symbol[i] = Void;
+            value[i] = 0L;
+            color[i] = 0;
+            component[i] = 0;
+            link[i] = 0;
+            state[i] = State.Unseen;
+        }
+        return this;
+    }
+
+    public IT it() {
+        return new It();
+    }
+
+    public static <T extends Board<T>.It> Board<T> empty(final int rows, final int cols) {
+        return new Board<>(rows, cols);
+    }
+
+    public static <T extends Board<T>.It> Board<T> empty(final int a) {
+        return new Board<>(a, a);
+    }
+
+    public static <T extends Board<T>.It> Board<T> fromString(final String input) {
+        final String[] lines = StringUtils.split(input, "\n");
+        final int rows = lines.length, cols = lines[0].length();
+        final Board<T> board = empty(rows, cols);
+        for (int y = 0; y < rows; y++)
+            for (int x = 0; x < cols; x++)
+                board.symbol[y * rows + cols] = lines[y].charAt(x);
+        return board;
+    }
+
+    @Override
+    public Filter where(final Predicate<? super IT> predicate) {
+        return new Filter(this, predicate);
+    }
+
+    @Override
+    public Board each(final Consumer<? super IT> consumer) {
+        final IT it = Board.this.it();
+        for (int i = 0; i < size; i++) consumer.accept(it.set(i));
+        return this;
+    }
+
+    @Override
+    public <R> R reduce(final R init, final BiFunction<? super R, ? super IT, ? extends R> reducer) {
+        final IT it = Board.this.it();
+        R value = init;
+        for (int i = 0; i < size; i++) value = reducer.apply(value, it.set(i));
+        return value;
+    }
+
+    @Override
+    public <R> R reduceTo(final R init, final BiConsumer<? super R, ? super IT> reducer) {
+        final IT it = Board.this.it();
+        for (int i = 0; i < size; i++) reducer.accept(init, it.set(i));
+        return init;
+    }
+
+    @Override
+    public Arr<IT> toArr() {
+        final Arr<IT> arr = Arr.empty();
+        for (int i = 0; i < size; i++) arr.addLast(Board.this.it().set(i));
+        return arr;
+    }
+
+    @Override
+    public int count() {
+        return size;
+    }
+
+    public Board print(final BiConsumer<StringBuilder, It> consumer) {
+        final StringBuilder builder = new StringBuilder();
+        final It it = new It();
+        for (int i = 0; i < size; i++) {
+            consumer.accept(builder, it.set(i));
+            if (i % cols == 0 && i > 0) builder.append('\n');
+        }
+        System.out.println(builder.toString());
+        return this;
+    }
+
+    public final class Filter implements Container<IT> {
+        public Container<IT> source;
+        public Predicate<? super IT> predicate;
+
+        private Filter(final Container<IT> source, final Predicate<? super IT> predicate) {
+            this.source = source;
+            this.predicate = predicate;
+        }
+
+        public Board<IT> board() {
+            return Board.this;
+        }
+
+        @Override
+        public Filter where(final Predicate<? super IT> predicate) {
+            return new Filter(this, predicate);
+        }
+
+        @Override
+        public Filter each(final Consumer<? super IT> consumer) {
+            source.each(it -> {
+                if (predicate.test(it)) consumer.accept(it);
+            });
+            return this;
+        }
+
+        @Override
+        public <R> R reduce(final R init, final BiFunction<? super R, ? super IT, ? extends R> reducer) {
+            final AtomicReference<R> value = new AtomicReference<>(init);
+            each(it -> value.set(reducer.apply(value.get(), it)));
+            return value.get();
+        }
+
+        @Override
+        public <R> R reduceTo(final R init, final BiConsumer<? super R, ? super IT> reducer) {
+            final AtomicReference<R> value = new AtomicReference<>(init);
+            each(it -> reducer.accept(value.get(), it));
+            return value.get();
+        }
+
+        @Override
+        public Arr<IT> toArr() {
+            return reduceTo(Arr.empty(), (arr, it) -> arr.addLast(it.clone()));
+        }
+
+        @Override
+        public int count() {
+            return reduce(0, (count, it) -> count + 1);
+        }
+    }
+
+    public class It {
+        public int i = 0;
+
+        public char symbol = Void;
+        public long value = 0L;
+        public int color = 0;
+        public int component = 0;
+        public int link = None;
+        public State state = State.Unseen;
+        public boolean inside = true;
+        public int border = None;
+
+        public IT set(final int i) {
+            this.i = i;
+            return load();
+        }
+
+        public IT go(final int row, final int col) {
+            return set(row * cols + col);
+        }
+
+        public IT go(final int link) {
+            int row = i / cols;
+
+            ///  FIXME FIX
+        }
+
+        public IT load() {
+            if (i < 0 || i >= size) {
+                symbol = Void;
+                value = 0L;
+                color = 0;
+                component = 0;
+                link = None;
+                state = State.Closed;
+                inside = false;
+                border = 0;
+            } else {
+                symbol = Board.this.symbol[i];
+                value = Board.this.value[i];
+                color = Board.this.color[i];
+                component = Board.this.component[i];
+                link = Board.this.link[i];
+                state = Board.this.state[i];
+                inside = true;
+                border = (i % cols == 0 ? Left : None)
+                        | (i / cols == 0 ? Up : None)
+                        | (i % cols == cols - 1 ? Right : None)
+                        | (i / cols == rows - 1 ? Down : None);
+            }
+            return this;
+        }
+
+        public IT save() {
+            if (!inside) throw new IllegalStateException("cannot write outside of the board");
+            Board.this.symbol[i] = symbol;
+            Board.this.value[i] = value;
+            Board.this.color[i] = color;
+            Board.this.component[i] = component;
+            Board.this.link[i] = link;
+            Board.this.state[i] = state;
+            return this;
+        }
+
+
+        public boolean is(final char symbol) {
+            return symbol == this.symbol;
+        }
+
+        public boolean isOneOf(final char... symbols) {
+            for (final char symbol : symbols) if (symbol == this.symbol) return true;
+            return false;
+        }
+
+        public boolean isNot(final char symbol) {
+            return symbol != this.symbol;
+        }
+
+        IT set(final char symbol) {
+            if (!inside) throw new IllegalStateException("cannot set symbol outside of the board");
+            this.symbol = Board.this.symbol[i] = symbol;
+            return this;
+        }
+
+        public boolean is(final State state) {
+            return this.state == state;
+        }
+
+        public boolean isOneOf(final State... states) {
+            for (final State state : states) if (state == this.state) return true;
+            return false;
+        }
+
+        public boolean isNot(final State state) {
+            return state != this.state;
+        }
+
+        IT set(final State state) {
+            if (!inside) throw new IllegalStateException("cannot set state outside of the board");
+            this.state = Board.this.state[i] = state;
+            return this;
+        }
+
+        public boolean hasValue(final long value) {
+            return this.value == value;
+        }
+
+        public boolean hasNotValue(final long value) {
+            return this.value != value;
+        }
+
+        public boolean hasSameValueAs(final It that) {
+            return this.value == that.value;
+        }
+
+        IT setValue(final long value) {
+            if (!inside) throw new IllegalStateException("cannot set value outside of the board");
+            this.value = Board.this.value[i] = value;
+            return this;
+        }
+
+        IT incrementValue() {
+            if (!inside) throw new IllegalStateException("cannot increment value outside of the board");
+            this.value = Board.this.value[i] = this.value + 1;
+            return this;
+        }
+
+        IT incrementValue(final long delta) {
+            if (!inside) throw new IllegalStateException("cannot increment value outside of the board");
+            this.value = Board.this.value[i] = this.value + delta;
+            return this;
+        }
+
+        public boolean hasColor(final int color) {
+            return this.color == color;
+        }
+
+        public boolean hasNotColor(final int color) {
+            return this.color != color;
+        }
+
+        public boolean hasSameColorAs(final It that) {
+            return this.color == that.color;
+        }
+
+        IT setColor(final int color) {
+            if (!inside) throw new IllegalStateException("cannot set color outside of the board");
+            this.color = Board.this.color[i] = color;
+            return this;
+        }
+
+        public boolean isInComponent(final int component) {
+            return this.component == component;
+        }
+
+        public boolean isNotInComponent(final int component) {
+            return this.component != component;
+        }
+
+        public boolean isInSameComponentAs(final It that) {
+            return this.component == that.component;
+        }
+
+        IT setComponent(final int component) {
+            if (!inside) throw new IllegalStateException("cannot set component outside of the board");
+            this.component = Board.this.component[i] = component;
+            return this;
+        }
+
+        public boolean hasLink(final byte link) {
+            return (this.link & link) == link;
+        }
+
+        public It setLink(final byte link) {
+            if (!inside) throw new IllegalStateException("cannot set link outside of the board");
+            this.link = Board.this.link[i] = link;
+            return this;
+        }
+
+        public It removeLink(final byte link) {
+            if (!inside) throw new IllegalStateException("cannot remove link outside of the board");
+            this.link = Board.this.link[i] = this.link & ~link;
+            return this;
+        }
+
+        @Override
+        public IT clone() {
+            return new It().set(i);
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            return obj instanceof final It that && that.i == this.i;
+        }
+
+        @Override
+        public int hashCode() {
+            return i;
+        }
+    }
+
+}
