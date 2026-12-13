@@ -258,13 +258,13 @@ public final class Board<IT extends It> implements Container<IT> {
         public int border = None;
 
         public IT at(final int i) {
-            this.row = i / cols;
-            this.col = i % cols;
-            return load();
+            return at(i / cols, i % cols);
         }
 
         public IT at(final int row, final int col) {
-            return at(row * cols + col);
+            this.row = row;
+            this.col = col;
+            return load();
         }
 
         public IT follow(final int link) {
