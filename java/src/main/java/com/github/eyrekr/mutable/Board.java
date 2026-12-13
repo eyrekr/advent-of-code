@@ -105,8 +105,11 @@ public final class Board<IT extends It> implements Container<IT> {
         return this;
     }
 
+    /**
+     * Override this method if you need your own implementation of It
+     */
     public IT it() {
-        return new It();
+        return (IT) new It();
     }
 
     public static <T extends Board<T>.It> Board<T> empty(final int rows, final int cols) {
@@ -133,9 +136,9 @@ public final class Board<IT extends It> implements Container<IT> {
     }
 
     @Override
-    public Board each(final Consumer<? super IT> consumer) {
+    public Board<IT> each(final Consumer<? super IT> consumer) {
         final IT it = Board.this.it();
-        for (int i = 0; i < size; i++) consumer.accept(it.set(i));
+        for (int i = 0; i < size; i++) consumer.accept((IT) it.set(i));
         return this;
     }
 
@@ -143,21 +146,21 @@ public final class Board<IT extends It> implements Container<IT> {
     public <R> R reduce(final R init, final BiFunction<? super R, ? super IT, ? extends R> reducer) {
         final IT it = Board.this.it();
         R value = init;
-        for (int i = 0; i < size; i++) value = reducer.apply(value, it.set(i));
+        for (int i = 0; i < size; i++) value = reducer.apply(value, (IT) it.set(i));
         return value;
     }
 
     @Override
     public <R> R reduceTo(final R init, final BiConsumer<? super R, ? super IT> reducer) {
         final IT it = Board.this.it();
-        for (int i = 0; i < size; i++) reducer.accept(init, it.set(i));
+        for (int i = 0; i < size; i++) reducer.accept(init, (IT) it.set(i));
         return init;
     }
 
     @Override
     public Arr<IT> toArr() {
         final Arr<IT> arr = Arr.empty();
-        for (int i = 0; i < size; i++) arr.addLast(Board.this.it().set(i));
+        for (int i = 0; i < size; i++) arr.addLast((IT) Board.this.it().set(i));
         return arr;
     }
 
@@ -166,11 +169,11 @@ public final class Board<IT extends It> implements Container<IT> {
         return size;
     }
 
-    public Board print(final BiConsumer<StringBuilder, It> consumer) {
+    public Board<IT> print(final BiConsumer<? super StringBuilder, ? super IT> consumer) {
         final StringBuilder builder = new StringBuilder();
-        final It it = new It();
+        final IT it = it();
         for (int i = 0; i < size; i++) {
-            consumer.accept(builder, it.set(i));
+            consumer.accept(builder, (IT) it.set(i));
             if (i % cols == 0 && i > 0) builder.append('\n');
         }
         System.out.println(builder.toString());
@@ -219,7 +222,7 @@ public final class Board<IT extends It> implements Container<IT> {
 
         @Override
         public Arr<IT> toArr() {
-            return reduceTo(Arr.empty(), (arr, it) -> arr.addLast(it.clone()));
+            return reduceTo(Arr.empty(), (arr, it) -> arr.addLast((IT) it.clone()));
         }
 
         @Override
@@ -229,7 +232,7 @@ public final class Board<IT extends It> implements Container<IT> {
     }
 
     public class It {
-        public int i = 0;
+        public int row = 0, col = 0;
 
         public char symbol = Void;
         public long value = 0L;
@@ -240,23 +243,31 @@ public final class Board<IT extends It> implements Container<IT> {
         public boolean inside = true;
         public int border = None;
 
+
         public IT set(final int i) {
-            this.i = i;
+            this.row = i / cols;
+            this.col = i % cols;
             return load();
         }
 
-        public IT go(final int row, final int col) {
+        public IT set(final int row, final int col) {
             return set(row * cols + col);
         }
 
-        public IT go(final int link) {
-            int row = i / cols;
-
-            ///  FIXME FIX
+        public IT follow(final int link) {
+            if (hasNotLink(link)) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
+            for (final int l : Decomposed[link])
+                switch (l) {
+                    case Up -> row--;
+                    case Down -> row++;
+                    case Left -> col--;
+                    case Right -> col++;
+                }
+            return load();
         }
 
         public IT load() {
-            if (i < 0 || i >= size) {
+            if (row < 0 || row >= rows || col < 0 || col >= cols) {
                 symbol = Void;
                 value = 0L;
                 color = 0;
@@ -266,6 +277,7 @@ public final class Board<IT extends It> implements Container<IT> {
                 inside = false;
                 border = 0;
             } else {
+                final int i = row * cols + col;
                 symbol = Board.this.symbol[i];
                 value = Board.this.value[i];
                 color = Board.this.color[i];
@@ -273,23 +285,21 @@ public final class Board<IT extends It> implements Container<IT> {
                 link = Board.this.link[i];
                 state = Board.this.state[i];
                 inside = true;
-                border = (i % cols == 0 ? Left : None)
-                        | (i / cols == 0 ? Up : None)
-                        | (i % cols == cols - 1 ? Right : None)
-                        | (i / cols == rows - 1 ? Down : None);
+                border = (col == 0 ? Left : None) | (row == 0 ? Up : None) | (col == cols - 1 ? Right : None) | (row == rows - 1 ? Down : None);
             }
-            return this;
+            return (IT) this;
         }
 
         public IT save() {
             if (!inside) throw new IllegalStateException("cannot write outside of the board");
+            final int i = row * cols + col;
             Board.this.symbol[i] = symbol;
             Board.this.value[i] = value;
             Board.this.color[i] = color;
             Board.this.component[i] = component;
             Board.this.link[i] = link;
             Board.this.state[i] = state;
-            return this;
+            return (IT) this;
         }
 
 
@@ -308,8 +318,8 @@ public final class Board<IT extends It> implements Container<IT> {
 
         IT set(final char symbol) {
             if (!inside) throw new IllegalStateException("cannot set symbol outside of the board");
-            this.symbol = Board.this.symbol[i] = symbol;
-            return this;
+            this.symbol = Board.this.symbol[row * cols + col] = symbol;
+            return (IT) this;
         }
 
         public boolean is(final State state) {
@@ -327,8 +337,8 @@ public final class Board<IT extends It> implements Container<IT> {
 
         IT set(final State state) {
             if (!inside) throw new IllegalStateException("cannot set state outside of the board");
-            this.state = Board.this.state[i] = state;
-            return this;
+            this.state = Board.this.state[row * cols + col] = state;
+            return (IT) this;
         }
 
         public boolean hasValue(final long value) {
@@ -345,20 +355,20 @@ public final class Board<IT extends It> implements Container<IT> {
 
         IT setValue(final long value) {
             if (!inside) throw new IllegalStateException("cannot set value outside of the board");
-            this.value = Board.this.value[i] = value;
-            return this;
+            this.value = Board.this.value[row * cols + col] = value;
+            return (IT) this;
         }
 
         IT incrementValue() {
             if (!inside) throw new IllegalStateException("cannot increment value outside of the board");
-            this.value = Board.this.value[i] = this.value + 1;
-            return this;
+            this.value = Board.this.value[row * cols + col] = this.value + 1;
+            return (IT) this;
         }
 
         IT incrementValue(final long delta) {
             if (!inside) throw new IllegalStateException("cannot increment value outside of the board");
-            this.value = Board.this.value[i] = this.value + delta;
-            return this;
+            this.value = Board.this.value[row * cols + col] = this.value + delta;
+            return (IT) this;
         }
 
         public boolean hasColor(final int color) {
@@ -375,8 +385,8 @@ public final class Board<IT extends It> implements Container<IT> {
 
         IT setColor(final int color) {
             if (!inside) throw new IllegalStateException("cannot set color outside of the board");
-            this.color = Board.this.color[i] = color;
-            return this;
+            this.color = Board.this.color[row * cols + col] = color;
+            return (IT) this;
         }
 
         public boolean isInComponent(final int component) {
@@ -393,39 +403,43 @@ public final class Board<IT extends It> implements Container<IT> {
 
         IT setComponent(final int component) {
             if (!inside) throw new IllegalStateException("cannot set component outside of the board");
-            this.component = Board.this.component[i] = component;
-            return this;
+            this.component = Board.this.component[row * cols + col] = component;
+            return (IT) this;
         }
 
-        public boolean hasLink(final byte link) {
+        public boolean hasLink(final int link) {
             return (this.link & link) == link;
         }
 
-        public It setLink(final byte link) {
+        public boolean hasNotLink(final int link) {
+            return (this.link & link) != link;
+        }
+
+        public It setLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot set link outside of the board");
-            this.link = Board.this.link[i] = link;
+            this.link = Board.this.link[row * cols + col] = link;
             return this;
         }
 
-        public It removeLink(final byte link) {
+        public It removeLink(final int link) {
             if (!inside) throw new IllegalStateException("cannot remove link outside of the board");
-            this.link = Board.this.link[i] = this.link & ~link;
+            this.link = Board.this.link[row * cols + col] = this.link & ~link;
             return this;
         }
 
         @Override
         public IT clone() {
-            return new It().set(i);
+            return (IT) Board.this.it().set(row, col);
         }
 
         @Override
         public boolean equals(final Object obj) {
-            return obj instanceof final It that && that.i == this.i;
+            return obj instanceof final Board<?>.It that && that.row == this.row && that.col == this.col;
         }
 
         @Override
         public int hashCode() {
-            return i;
+            return row * cols + col;
         }
     }
 
