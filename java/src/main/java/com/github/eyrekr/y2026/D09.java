@@ -8,6 +8,9 @@ import com.github.eyrekr.mutable.EGrid.It;
 import com.github.eyrekr.mutable.State;
 import com.github.eyrekr.raster.Direction;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public class D09 implements AdventOfCode {
@@ -42,7 +45,7 @@ public class D09 implements AdventOfCode {
     @Puzzle(name = "part 1 - complex", data = Example.Complex, expected = "1853455")
     @Puzzle(expected = "8036620203")
     public long part1(final String input) {
-        return Solution.from(input).repair().print().score();
+        return Mainboard.from(input).repair().print().score();
     }
 
     @Puzzle(name = "part 2 - initial", data = Example.Initial, expected = "662985")
@@ -51,12 +54,10 @@ public class D09 implements AdventOfCode {
         return 0;
     }
 
-    record Solution(EGrid grid, Arr<It>[][] cords) {
+    record Mainboard(EGrid grid) {
 
-        static Solution from(final String input) {
+        static Mainboard from(final String input) {
             final EGrid grid = EGrid.fromString(input);
-            final Arr<It>[][] cords = new Arr[grid.m][grid.n];
-
             grid.all().each(it -> {
                 final int link = switch (it.ch()) {
                     case '.' -> Up | Down | Left | Right;
@@ -70,13 +71,10 @@ public class D09 implements AdventOfCode {
                 };
                 it.setSymbol(Symbols[link]).setValue(link).setState(States[link]);
             });
-
-            // FIXME calculate cords
-
-            return new Solution(grid, cords);
+            return new Mainboard(grid);
         }
 
-        Solution repair() {
+        Mainboard repair() {
             final Arr<It> unfinished = grid.where(State.Open).collect(); // faster than HashSet (even with duplicates)
             unfinished.whileNotEmpty(it -> {
                 if (it.is(State.Closed)) return;
@@ -98,35 +96,66 @@ public class D09 implements AdventOfCode {
             return this;
         }
 
-        Solution print() {
-            grid.print(Solution::format);
+        Mainboard preventPrematureCircuitClose() {
+            final int[][] circuit = circuits();
+            @FunctionalInterface
+            interface EndsOfTheSameCircuit {
+                int circuit(Tile a, Tile b, int link);
+            }
+            final EndsOfTheSameCircuit endsOfTheSameCircuit = (a,b,link) -> {
+                if(a.it.is(State.Open) && b.it.is(State.Open))
+                    for(final int l : Decomposed[link])
+                        if(a.side[l].connected
+                                && a.side[l].closed
+                                && b.side[l].connected
+                                && b.side[l].closed
+                        && )
+
+            };
+            grid.where(State.Open).each(it -> {
+                if (it.is(State.Closed)) return;
+                final Tile a = new Tile(it);
+                if(a.side[Right].connected && !a.side[Right].closed){
+                    final Tile b = new Tile(a.side[Right].it);
+                    if(a.side[Up].connected && a.side[Up].closed && b.side[Up].connected && b.side[Up].closed && ){
+
+                    }
+                }
+
+            });
+            return this;
+        }
+
+        int[][] circuits() {
+            final AtomicInteger count = new AtomicInteger();
+            final int[][] circuit = new int[grid.m][grid.n];
+            final BiConsumer<It, Integer> trace = (it, link) -> {
+                int l = link;
+                while (it.is(State.Closed)) {
+                    circuit[it.x][it.y] = count.get();
+                    it.setDirection(Directions[l]).go();
+                    l = (int) it.value() & ~Opposite[l];
+                }
+            };
+
+            grid.where(State.Closed).each(it -> {
+                if (circuit[it.x][it.y] > 0) return;
+                count.incrementAndGet();
+                final int[] link = Decomposed[(int) it.value()];
+                trace.accept(it.clone(), link[0]);
+                trace.accept(it.clone(), link[1]);
+            });
+
+            return circuit;
+        }
+
+        Mainboard print() {
+            grid.print(Mainboard::format);
             return this;
         }
 
         long score() {
             return grid.all().reduce(0L, (microseconds, it) -> microseconds + score(it));
-        }
-
-        Arr<It> tracePath(final It start) {
-            if (start.isNot(State.Closed)) return Arr.empty();
-            final Arr<It> cord = Arr.of(start);
-            final int[] link = Decomposed[(int) start.value()];
-            // FIXME assert that link has only 2 items
-            tracePathOverLink(start, link[0], cord::addLast);
-            tracePathOverLink(start, link[1], cord::addFirst);
-            return cord;
-        }
-
-        void tracePathOverLink(final It start, final int link, final Consumer<It> collect) {
-
-        }
-
-        // advance iterator over Open and Closed if possible, so that we can use it to move behind the ends
-        It advance(final It it, final int link) {
-            if ((it.value() & link) == 0) return null;
-            final It next = it.clone().setDirection(Directions[link]).go();
-            final boolean connected = (it.value() & link) > 0 && (next.value() & Opposite[link]) > 0;
-            return connected ? next : null;
         }
 
         static String format(final It it) {
@@ -140,6 +169,32 @@ public class D09 implements AdventOfCode {
         }
     }
 
+    @Deprecated
+    static class Circuits {
+        final AtomicInteger count = new AtomicInteger();
+        final int[][] circuit;
+
+        Circuits(final EGrid grid) {
+            circuit = new int[grid.m][grid.n];
+            final Arr<It> unfinished = grid.where(State.Closed).collect();
+            unfinished.whileNotEmpty(it -> {
+                if (circuit[it.x][it.y] > 0) return;
+                count.incrementAndGet();
+                final int[] link = Decomposed[(int) it.value()];
+                traceCircuit(it.clone(), link[0]);
+                traceCircuit(it.clone(), link[1]);
+            });
+        }
+
+        void traceCircuit(final It it, final int link) {
+            int l = link;
+            while (it.is(State.Closed)) {
+                circuit[it.x][it.y] = count.get();
+                it.setDirection(Directions[l]).go();
+                l = (int) it.value() & ~Opposite[l];
+            }
+        }
+    }
 
     static final class Side {
         final boolean closed;
