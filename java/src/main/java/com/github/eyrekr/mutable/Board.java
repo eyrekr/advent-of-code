@@ -270,15 +270,15 @@ public final class Board<IT extends It> implements Container<IT> {
 
         public IT follow(final int link) {
             if (hasNotLink(link)) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
-            int row = this.row, col = this.col;
+            final IT that = clone();
             switch (link) {
-                case Up -> row--;
-                case Down -> row++;
-                case Left -> col--;
-                case Right -> col++;
+                case Up -> that.at(row - 1, col);
+                case Down -> that.at(row + 1, col);
+                case Left -> that.at(row, col - 1);
+                case Right -> that.at(row, col + 1);
                 default -> throw new IllegalStateException("expected simple link but got composite " + Symbols[link]);
             }
-            if (clone().at(row, col).hasNotLink(Opposite[link])) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
+            if (that.hasNotLink(Opposite[link])) throw new IllegalStateException("cannot follow non-existent link " + Symbols[link]);
             return at(row, col);
         }
 
@@ -457,14 +457,14 @@ public final class Board<IT extends It> implements Container<IT> {
         public IT[] neighbours() {
             return (IT[]) new Object[]{
                     this, // center = this
-                    tryToFollow(Up),
-                    tryToFollow(Down),
+                    clone().tryToFollow(Up),
+                    clone().tryToFollow(Down),
                     null,
-                    tryToFollow(Right),
+                    clone().tryToFollow(Right),
                     null,
                     null,
                     null,
-                    tryToFollow(Left)
+                    clone().tryToFollow(Left)
             };
         }
 
